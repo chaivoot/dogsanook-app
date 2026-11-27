@@ -11,7 +11,7 @@ insert into public.lessons (id, slug, name_th, sort_order) values
   (6,  'hand-target',   'Hand Target',      6),
   (7,  'oxy-spot',      'Oxy Spot',         7),
   (8,  'perch-work',    'Perch Work',       8),
-  (9,  'hide-and-seek', 'Hide and Seek',    9),
+  (9,  'smiling-leash-walking', 'Smiling Leash Walking', 9),
   (10, 'happy-dog',     'หมาสนุก',          10)
 on conflict (id) do update
   set slug = excluded.slug,
