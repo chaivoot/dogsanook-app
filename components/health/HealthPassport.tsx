@@ -489,7 +489,7 @@ export default function HealthPassport({
             <WeightTrend logs={weightLogs} />
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-black/5 bg-brand-bg/50 p-4">
+          <div className="flex flex-col items-center rounded-2xl border border-black/5 bg-brand-bg/50 p-4 text-center">
             {der != null ? (
               <DerRing der={der} />
             ) : (
@@ -497,14 +497,10 @@ export default function HealthPassport({
                 ใส่น้ำหนัก
               </div>
             )}
-            <div>
-              <div className="text-xs text-brand-muted">พลังงานที่ต้องการ</div>
-              <div className="mt-1 text-sm font-semibold text-brand-cream">
-                DER · แคลอรีต่อวัน
-              </div>
-              <div className="mt-0.5 text-xs text-brand-teal">
-                {der != null ? 'คำนวณจากน้ำหนัก' : 'ยังคำนวณไม่ได้'}
-              </div>
+            <div className="mt-2 text-sm font-semibold text-brand-cream">DER</div>
+            <div className="text-xs text-brand-muted">แคลอรีต่อวัน</div>
+            <div className="mt-0.5 text-[11px] text-brand-teal">
+              {der != null ? 'คำนวณจากน้ำหนัก' : 'ยังคำนวณไม่ได้'}
             </div>
           </div>
         </div>
