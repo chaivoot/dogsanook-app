@@ -52,9 +52,12 @@ export default async function DashboardPage({
   const profile = await requireProfile();
   const dogs = await getDogsForOwner(profile.id);
   const activeDog = dogs.find((d) => d.id === searchParams.dog) ?? dogs[0] ?? null;
-  const tab: Tab = TABS.includes(searchParams.tab as Tab)
-    ? (searchParams.tab as Tab)
-    : 'info';
+  // Training-only dogs focus on games — hide the health & nutrition tabs.
+  const trainingOnly = !!activeDog?.training_only;
+  const allowedTabs: Tab[] = trainingOnly ? ['training', 'manage'] : TABS;
+  const defaultTab: Tab = trainingOnly ? 'training' : 'info';
+  const requested = searchParams.tab as Tab;
+  const tab: Tab = allowedTabs.includes(requested) ? requested : defaultTab;
 
   return (
     <div className="min-h-dvh pb-24">
@@ -116,7 +119,7 @@ export default async function DashboardPage({
         )}
       </main>
 
-      <BottomNav active={tab} dogId={activeDog?.id} />
+      <BottomNav active={tab} dogId={activeDog?.id} tabs={allowedTabs} />
     </div>
   );
 }

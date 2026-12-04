@@ -44,6 +44,7 @@ export interface Dog {
   media_consent: boolean;
   media_consent_at: string | null;
   media_consent_by: string | null;
+  training_only: boolean;
   // health passport (สมุดสุขภาพน้อง)
   sex: DogSex | null;
   birthdate: string | null;

@@ -46,17 +46,24 @@ const ORDER: Tab[] = ['info', 'nutrition', 'training', 'manage'];
 export default function BottomNav({
   active,
   dogId,
+  tabs,
 }: {
   active: Tab;
   dogId?: string | null;
+  tabs?: Tab[];
 }) {
   const q = (tab: Tab) =>
     dogId ? `/dashboard?tab=${tab}&dog=${dogId}` : `/dashboard?tab=${tab}`;
 
+  const shown = ORDER.filter((t) => !tabs || tabs.includes(t));
+
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-brand-bg/95 backdrop-blur">
-      <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-3 py-2">
-        {ORDER.map((tab) => {
+      <div
+        className="mx-auto grid max-w-md gap-1 px-3 py-2"
+        style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
+      >
+        {shown.map((tab) => {
           const on = tab === active;
           return (
             <Link

@@ -120,6 +120,17 @@ export default function DogRow({
                 className="input"
               />
             </div>
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                name="training_only"
+                defaultChecked={dog.training_only}
+                className="mt-0.5"
+              />
+              <span className="text-sm text-brand-cream">
+                ฝึกอย่างเดียว (ซ่อนแท็บสุขภาพ/โภชนาการ)
+              </span>
+            </label>
             <SubmitButton>บันทึก</SubmitButton>
           </form>
 

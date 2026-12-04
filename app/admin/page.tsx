@@ -127,6 +127,15 @@ export default async function AdminPage({
                     className="block w-full text-sm text-brand-muted file:mr-3 file:rounded-full file:border-0 file:bg-brand-gold file:px-4 file:py-2 file:font-semibold file:text-brand-ink"
                   />
                 </div>
+                <label className="flex items-start gap-2 rounded-xl border border-black/10 bg-brand-bg/50 px-3 py-2.5">
+                  <input type="checkbox" name="training_only" className="mt-0.5" />
+                  <span className="text-sm text-brand-cream">
+                    ฝึกอย่างเดียว
+                    <span className="block text-xs text-brand-muted">
+                      สำหรับน้องที่เจ้าของยังไม่ได้ใช้บริการ — โฟกัสที่เกม ซ่อนแท็บสุขภาพ/โภชนาการ
+                    </span>
+                  </span>
+                </label>
                 <SubmitButton pendingText="กำลังเพิ่ม…">เพิ่มน้อง</SubmitButton>
               </form>
             </details>
