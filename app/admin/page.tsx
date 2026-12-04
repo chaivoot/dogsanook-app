@@ -173,7 +173,7 @@ function TabLink({
       className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
         active
           ? 'bg-brand-gold text-brand-ink'
-          : 'border border-white/10 text-brand-muted hover:bg-white/5'
+          : 'border border-black/10 text-brand-muted hover:bg-black/5'
       }`}
     >
       {label}
@@ -225,7 +225,7 @@ function AdminOverview({
               >
                 <Link
                   href={`/admin?tab=progress&dog=${v.dogId}`}
-                  className="min-w-0 truncate text-brand-cream hover:text-brand-gold"
+                  className="min-w-0 truncate text-brand-cream hover:text-brand-goldText"
                 >
                   <span className="font-medium">{v.dogName}</span>{' '}
                   <span className="text-brand-muted">· {v.name}</span>
@@ -233,8 +233,8 @@ function AdminOverview({
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
                     v.days < 0
-                      ? 'bg-red-500/15 text-red-300'
-                      : 'bg-brand-gold/15 text-brand-gold'
+                      ? 'bg-red-500/15 text-red-600'
+                      : 'bg-brand-gold/15 text-brand-goldText'
                   }`}
                 >
                   {v.days < 0
@@ -267,9 +267,9 @@ function Stat({
   highlight?: boolean;
 }) {
   return (
-    <div className="rounded-card border border-white/5 bg-brand-bgSoft p-4 text-center">
+    <div className="rounded-card border border-black/5 bg-brand-bgSoft p-4 text-center">
       <div
-        className={`text-2xl font-bold ${highlight ? 'text-brand-gold' : 'text-brand-cream'}`}
+        className={`text-2xl font-bold ${highlight ? 'text-brand-goldText' : 'text-brand-cream'}`}
       >
         {value}
       </div>
@@ -293,13 +293,13 @@ async function GuidesEditor() {
           <details key={lesson.id} className="dark-card">
             <summary className="flex cursor-pointer items-center justify-between gap-2">
               <span className="font-medium text-brand-cream">
-                <span className="text-brand-gold">{num}</span> {lesson.name_th}
+                <span className="text-brand-goldText">{num}</span> {lesson.name_th}
               </span>
               <span
                 className={`rounded-full px-2 py-0.5 text-xs ${
                   filled
                     ? 'bg-brand-green/15 text-brand-green'
-                    : 'bg-white/5 text-brand-muted'
+                    : 'bg-black/5 text-brand-muted'
                 }`}
               >
                 {filled ? 'มีเนื้อหา' : 'ว่าง'}
@@ -344,10 +344,10 @@ async function GuidesEditor() {
 }
 
 const CLAIM_STATUS: { value: string; label: string; cls: string }[] = [
-  { value: 'new', label: 'ใหม่', cls: 'bg-brand-gold/15 text-brand-gold' },
+  { value: 'new', label: 'ใหม่', cls: 'bg-brand-gold/15 text-brand-goldText' },
   { value: 'contacted', label: 'ติดต่อแล้ว', cls: 'bg-brand-blue/15 text-brand-blue' },
   { value: 'attended', label: 'มาเรียนแล้ว', cls: 'bg-brand-green/15 text-brand-green' },
-  { value: 'expired', label: 'หมดอายุ', cls: 'bg-white/10 text-brand-muted' },
+  { value: 'expired', label: 'หมดอายุ', cls: 'bg-black/10 text-brand-muted' },
 ];
 
 async function VoucherManager() {
@@ -379,7 +379,7 @@ async function VoucherManager() {
               placeholder="เช่น free-trial-vetabc (a-z, 0-9, -)"
             />
             <p className="mt-1 text-xs text-brand-muted">
-              จะได้ลิงก์ {appUrl}/claim/<span className="text-brand-gold">slug</span>
+              จะได้ลิงก์ {appUrl}/claim/<span className="text-brand-goldText">slug</span>
             </p>
           </div>
           <div>
@@ -422,7 +422,7 @@ async function VoucherManager() {
                       className={`ml-1 rounded-full px-2 py-0.5 text-xs ${
                         c.active
                           ? 'bg-brand-green/15 text-brand-green'
-                          : 'bg-white/10 text-brand-muted'
+                          : 'bg-black/10 text-brand-muted'
                       }`}
                     >
                       {c.active ? 'เปิดรับ' : 'ปิด'}
@@ -431,7 +431,7 @@ async function VoucherManager() {
                   {c.partner && (
                     <p className="text-xs text-brand-muted">ร่วมกับ {c.partner}</p>
                   )}
-                  <p className="mt-1 break-all text-xs text-brand-gold">
+                  <p className="mt-1 break-all text-xs text-brand-goldText">
                     {appUrl}/claim/{c.slug}
                   </p>
                   <p className="mt-1 text-xs text-brand-muted">
@@ -452,7 +452,7 @@ async function VoucherManager() {
               </div>
 
               <details className="mt-3">
-                <summary className="cursor-pointer text-sm text-brand-gold">
+                <summary className="cursor-pointer text-sm text-brand-goldText">
                   แก้ไขแคมเปญ
                 </summary>
                 <form action={updateCampaign} className="mt-3 space-y-3">
@@ -526,7 +526,7 @@ async function VoucherManager() {
                   {claim.contact && !claim.phone && !claim.line_id && (
                     <p className="text-xs text-brand-muted">ติดต่อ: {claim.contact}</p>
                   )}
-                  <p className="mt-1 font-mono text-sm text-brand-gold">
+                  <p className="mt-1 font-mono text-sm text-brand-goldText">
                     {claim.code}
                   </p>
                 </div>
@@ -535,7 +535,7 @@ async function VoucherManager() {
                   <select
                     name="status"
                     defaultValue={claim.status}
-                    className="rounded-lg border border-white/10 bg-brand-bg px-2 py-1.5 text-sm text-brand-cream"
+                    className="rounded-lg border border-black/10 bg-brand-bg px-2 py-1.5 text-sm text-brand-cream"
                   >
                     {CLAIM_STATUS.map((s) => (
                       <option key={s.value} value={s.value}>
@@ -576,7 +576,7 @@ async function ReferralsManager() {
                   {referred.display_name || 'ผู้ใช้'}
                 </p>
                 <p className="text-xs text-brand-muted">
-                  แนะนำโดย <span className="text-brand-gold">{referrerName || 'ไม่ทราบ'}</span>
+                  แนะนำโดย <span className="text-brand-goldText">{referrerName || 'ไม่ทราบ'}</span>
                   {' · '}
                   {new Date(referred.created_at).toLocaleDateString('th-TH', {
                     day: 'numeric',
@@ -588,7 +588,7 @@ async function ReferralsManager() {
             </div>
 
             <details className="mt-3">
-              <summary className="cursor-pointer text-sm text-brand-gold">
+              <summary className="cursor-pointer text-sm text-brand-goldText">
                 + บันทึกส่วนแบ่ง (เมื่อซื้อแล้ว)
               </summary>
               <form action={createReferralReward} className="mt-3 space-y-2">
@@ -625,7 +625,7 @@ async function ProgressManager({ dogId }: { dogId: string }) {
     return (
       <p className="text-sm text-brand-muted">
         ไม่พบน้องหมา ·{' '}
-        <Link href="/admin?tab=dogs" className="text-brand-gold">
+        <Link href="/admin?tab=dogs" className="text-brand-goldText">
           กลับไปรายการน้อง
         </Link>
       </p>
@@ -637,7 +637,7 @@ async function ProgressManager({ dogId }: { dogId: string }) {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin?tab=dogs" className="text-sm text-brand-gold">
+      <Link href="/admin?tab=dogs" className="text-sm text-brand-goldText">
         ← กลับไปรายการน้อง
       </Link>
 
@@ -670,13 +670,13 @@ async function ProgressManager({ dogId }: { dogId: string }) {
           ✓ เจ้าของยินยอมให้บันทึกภาพ/วิดีโอระหว่างฝึกแล้ว
         </p>
       ) : (
-        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200">
+        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-700">
           ⚠️ เจ้าของยังไม่ยินยอมให้บันทึกภาพ/วิดีโอ — ควรขอความยินยอมก่อนถ่าย
         </p>
       )}
 
       <section className="space-y-3">
-        <h3 className="text-lg font-bold text-brand-gold">มาร์กความคืบหน้า 10 เกม</h3>
+        <h3 className="text-lg font-bold text-brand-goldText">มาร์กความคืบหน้า 10 เกม</h3>
         <div className="space-y-3">
           {lessons.map((view) => (
             <AdminGameCard key={view.lesson.id} dogId={dogId} view={view} />
@@ -696,7 +696,7 @@ async function ProgressManager({ dogId }: { dogId: string }) {
             {photos.map((photo) => (
               <figure
                 key={photo.id}
-                className="overflow-hidden rounded-2xl border border-white/5 bg-brand-bgSoft"
+                className="overflow-hidden rounded-2xl border border-black/5 bg-brand-bgSoft"
               >
                 {photo.media_type === 'video' ? (
                   <video
@@ -719,7 +719,7 @@ async function ProgressManager({ dogId }: { dogId: string }) {
                     <button
                       type="submit"
                       aria-label="ลบ"
-                      className="text-red-300 hover:text-red-200"
+                      className="text-red-600 hover:text-red-700"
                     >
                       ลบ
                     </button>

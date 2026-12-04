@@ -2,9 +2,9 @@ import type { Profile } from '@/lib/types';
 import { setUserRole, setUserStatus } from '@/app/admin/actions';
 
 const statusStyle: Record<Profile['status'], string> = {
-  pending: 'bg-brand-gold/15 text-brand-gold',
+  pending: 'bg-brand-gold/15 text-brand-goldText',
   allowed: 'bg-brand-green/15 text-brand-green',
-  blocked: 'bg-red-500/15 text-red-300',
+  blocked: 'bg-red-500/15 text-red-600',
 };
 
 const statusLabel: Record<Profile['status'], string> = {
@@ -57,7 +57,7 @@ export default function UserRow({
             <select
               name="role"
               defaultValue={profile.role}
-              className="rounded-lg border border-white/10 bg-brand-bg px-2 py-1.5 text-sm text-brand-cream"
+              className="rounded-lg border border-black/10 bg-brand-bg px-2 py-1.5 text-sm text-brand-cream"
             >
               <option value="owner">เจ้าของ</option>
               <option value="teacher">ครู</option>
@@ -83,7 +83,7 @@ export default function UserRow({
               <input type="hidden" name="status" value="blocked" />
               <button
                 type="submit"
-                className="rounded-full border border-red-500/40 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/10"
+                className="rounded-full border border-red-500/40 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-500/10"
               >
                 ระงับ
               </button>

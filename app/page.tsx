@@ -60,7 +60,7 @@ export default async function LoginPage({
           <Feature
             title="โภชนาการ"
             desc="คำนวณ DER + แนะนำอาหาร"
-            color="#ffcb05"
+            color="#9a6a00"
             icon={
               <path d="M3 2v7c0 1.1.9 2 2 2h0a2 2 0 0 0 2-2V2M5 2v20M16 2c-1.5 1-2.5 3-2.5 6s1 5 2.5 6v8" />
             }
@@ -91,9 +91,9 @@ export default async function LoginPage({
         </div>
 
         {searchParams?.error && (
-          <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">
             <p>{errorMessage(searchParams.error)}</p>
-            <p className="mt-1 text-xs text-red-200/60">รหัส: {searchParams.error}</p>
+            <p className="mt-1 text-xs text-red-700/60">รหัส: {searchParams.error}</p>
           </div>
         )}
       </div>
@@ -123,7 +123,7 @@ function Feature({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-card border border-white/5 bg-brand-bgSoft p-4">
+    <div className="rounded-card border border-black/5 bg-brand-bgSoft p-4">
       <div
         className="flex h-9 w-9 items-center justify-center rounded-xl"
         style={{ background: `${color}22` }}

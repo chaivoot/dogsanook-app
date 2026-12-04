@@ -30,14 +30,14 @@ export default function GraphDashboard({
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-bold text-brand-gold">บันทึกน้ำหนัก</h2>
+      <h2 className="text-lg font-bold text-brand-goldText">บันทึกน้ำหนัก</h2>
 
-      <section className="rounded-card border border-white/5 bg-brand-bgSoft p-4">
+      <section className="rounded-card border border-black/5 bg-brand-bgSoft p-4">
         <div className="flex items-baseline justify-between">
           <div>
             <div className="text-xs text-brand-muted">น้ำหนักล่าสุด</div>
             <div className="mt-0.5 flex items-baseline gap-1">
-              <span className="text-2xl font-bold text-brand-gold">
+              <span className="text-2xl font-bold text-brand-goldText">
                 {dog.weight_kg ?? '–'}
               </span>
               <span className="text-sm text-brand-muted">กก.</span>

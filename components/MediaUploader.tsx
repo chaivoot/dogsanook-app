@@ -121,7 +121,7 @@ export default function MediaUploader({
         className="block w-full text-sm text-brand-mutedInk file:mr-3 file:rounded-full file:border-0 file:bg-brand-blue file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white disabled:opacity-60"
       />
       {busy && <p className="text-xs text-brand-blue">กำลังอัปโหลด… อย่าปิดหน้านี้</p>}
-      {err && <p className="text-xs text-red-300">{err}</p>}
+      {err && <p className="text-xs text-red-600">{err}</p>}
       {!busy && !err && (
         <p className="text-xs text-brand-mutedInk">{label} · รองรับคลิปวิดีโอด้วย</p>
       )}

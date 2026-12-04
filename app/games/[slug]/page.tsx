@@ -26,7 +26,7 @@ export default async function GameGuidePage({
       {profile ? (
         <AppHeader profile={profile} />
       ) : (
-        <header className="sticky top-0 z-10 border-b border-white/5 bg-brand-bg/90 backdrop-blur">
+        <header className="sticky top-0 z-10 border-b border-black/5 bg-brand-bg/90 backdrop-blur">
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-3">
             <Link href="/">
               <Logo />
@@ -39,12 +39,12 @@ export default async function GameGuidePage({
       )}
 
       <main className="mx-auto max-w-2xl px-5 py-6">
-        <Link href={backHref} className="text-sm text-brand-gold">
+        <Link href={backHref} className="text-sm text-brand-goldText">
           ← กลับ
         </Link>
 
         <div className="mt-4 flex items-center gap-3">
-          <span className="text-2xl font-bold text-brand-gold">{num}</span>
+          <span className="text-2xl font-bold text-brand-goldText">{num}</span>
           <h1 className="text-2xl font-bold text-brand-cream">
             {lesson.name_th}
           </h1>
@@ -60,7 +60,7 @@ export default async function GameGuidePage({
           {lesson.content ? (
             <Markdown>{lesson.content}</Markdown>
           ) : (
-            <p className="rounded-card border border-dashed border-white/10 px-4 py-10 text-center text-sm text-brand-muted">
+            <p className="rounded-card border border-dashed border-black/10 px-4 py-10 text-center text-sm text-brand-muted">
               ยังไม่มีเนื้อหาคู่มือสำหรับเกมนี้
               {isStaff(profile) && ' · เพิ่มได้ที่แผงครู → แท็บคู่มือ'}
             </p>

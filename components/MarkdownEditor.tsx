@@ -55,7 +55,7 @@ export default function MarkdownEditor({
   }
 
   const btn =
-    'rounded-lg border border-white/10 bg-brand-bg px-2.5 py-1 text-xs font-medium text-brand-cream transition hover:bg-white/10';
+    'rounded-lg border border-black/10 bg-brand-bg px-2.5 py-1 text-xs font-medium text-brand-cream transition hover:bg-black/10';
 
   return (
     <div>
@@ -87,7 +87,7 @@ export default function MarkdownEditor({
       {value.trim() && (
         <div className="mt-3">
           <p className="mb-1 text-xs text-brand-muted">ตัวอย่างที่ลูกค้าจะเห็น:</p>
-          <div className="rounded-card border border-white/5 bg-brand-bgSoft px-4 py-3">
+          <div className="rounded-card border border-black/5 bg-brand-bgSoft px-4 py-3">
             <Markdown>{value}</Markdown>
           </div>
         </div>

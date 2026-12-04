@@ -42,7 +42,7 @@ export default async function OwnerPreviewPage({
         <div className="mb-4 flex items-center justify-between gap-3">
           <Link
             href={`/admin?tab=progress&dog=${dog.id}`}
-            className="text-sm text-brand-gold"
+            className="text-sm text-brand-goldText"
           >
             ← กลับไปจัดการเกม
           </Link>
@@ -78,7 +78,7 @@ export default async function OwnerPreviewPage({
           <ProgressSummary lessons={lessons} />
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-brand-gold">
+            <h2 className="text-lg font-bold text-brand-goldText">
               ระบบติดตามการเรียนสุนัข 10 เกม
             </h2>
             <Legend />

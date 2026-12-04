@@ -54,7 +54,7 @@ export default function BottomNav({
     dogId ? `/dashboard?tab=${tab}&dog=${dogId}` : `/dashboard?tab=${tab}`;
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-white/5 bg-brand-bg/95 backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-brand-bg/95 backdrop-blur">
       <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-3 py-2">
         {ORDER.map((tab) => {
           const on = tab === active;
@@ -63,7 +63,7 @@ export default function BottomNav({
               key={tab}
               href={q(tab)}
               className={`flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] transition ${
-                on ? 'text-brand-gold' : 'text-brand-muted hover:text-brand-cream'
+                on ? 'text-brand-goldText' : 'text-brand-muted hover:text-brand-cream'
               }`}
             >
               <svg

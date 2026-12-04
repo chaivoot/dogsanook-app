@@ -16,7 +16,7 @@ export default function ProgressSummary({
         <span className="text-sm font-medium text-brand-muted">
           ความคืบหน้าภาพรวม
         </span>
-        <span className="text-lg font-bold text-brand-gold">
+        <span className="text-lg font-bold text-brand-goldText">
           {done} <span className="text-brand-muted">/ {total}</span>
         </span>
       </div>

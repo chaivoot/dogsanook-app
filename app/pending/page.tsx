@@ -18,7 +18,7 @@ export default async function PendingPage() {
         บัญชีของคุณกำลังรอครูอนุมัติ เมื่ออนุมัติแล้วจะเข้าดูความคืบหน้าของน้องได้ทันที
       </p>
 
-      <div className="mt-8 w-full rounded-card border border-white/5 bg-brand-bgSoft p-5 text-left text-sm text-brand-muted">
+      <div className="mt-8 w-full rounded-card border border-black/5 bg-brand-bgSoft p-5 text-left text-sm text-brand-muted">
         <p className="font-medium text-brand-cream">ระหว่างรอ ทักครูได้เลย</p>
         <p className="mt-1 leading-relaxed">
           แจ้งชื่อของคุณและชื่อน้องหมาให้ครูทาง LINE เพื่อให้ครูผูกน้องเข้ากับบัญชีของคุณได้ถูกต้อง

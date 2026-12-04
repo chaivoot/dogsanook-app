@@ -8,7 +8,7 @@ export default function DerRing({ der }: { der: number }) {
 
   return (
     <svg viewBox="0 0 80 80" className="h-[76px] w-[76px] shrink-0" role="img" aria-label="DER">
-      <circle cx="40" cy="40" r={r} fill="none" stroke="#3a2f27" strokeWidth="8" />
+      <circle cx="40" cy="40" r={r} fill="none" stroke="#e2ddd1" strokeWidth="8" />
       <circle
         cx="40"
         cy="40"
@@ -25,7 +25,7 @@ export default function DerRing({ der }: { der: number }) {
         x="40"
         y="37"
         textAnchor="middle"
-        fill="#f5efe6"
+        fill="#2a2018"
         fontSize="16"
         fontWeight="700"
       >

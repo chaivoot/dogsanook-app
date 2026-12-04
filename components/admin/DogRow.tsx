@@ -44,7 +44,7 @@ export default function DogRow({
       </div>
 
       <details className="mt-3">
-        <summary className="cursor-pointer text-sm text-brand-gold">
+        <summary className="cursor-pointer text-sm text-brand-goldText">
           เจ้าของ / แก้ไข
         </summary>
         <div className="mt-3 space-y-4">
@@ -65,7 +65,7 @@ export default function DogRow({
                       <button
                         type="submit"
                         aria-label="เอาออก"
-                        className="text-brand-teal/70 hover:text-red-300"
+                        className="text-brand-teal/70 hover:text-red-600"
                       >
                         ✕
                       </button>
@@ -101,7 +101,7 @@ export default function DogRow({
           </div>
 
           {/* Edit details */}
-          <form action={updateDogDetails} className="space-y-3 border-t border-white/10 pt-4">
+          <form action={updateDogDetails} className="space-y-3 border-t border-black/10 pt-4">
             <input type="hidden" name="dogId" value={dog.id} />
             <div>
               <label className="label">ชื่อน้อง</label>
@@ -124,12 +124,12 @@ export default function DogRow({
           </form>
 
           {/* Profile photo */}
-          <div className="border-t border-white/10 pt-4">
+          <div className="border-t border-black/10 pt-4">
             <label className="label">รูปน้อง</label>
             <ProfilePhotoUploader dogId={dog.id} />
           </div>
 
-          <div className="border-t border-white/10 pt-4">
+          <div className="border-t border-black/10 pt-4">
             <p className="mb-2 text-xs text-brand-muted">โซนอันตราย</p>
             <DeleteDogAdminButton dogId={dog.id} dogName={dog.name} />
           </div>

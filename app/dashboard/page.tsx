@@ -98,8 +98,8 @@ export default async function DashboardPage({
                     href={`/dashboard?tab=${tab}&dog=${dog.id}`}
                     className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${
                       dog.id === activeDog?.id
-                        ? 'border-brand-gold bg-brand-gold/15 text-brand-gold'
-                        : 'border-white/10 text-brand-muted hover:bg-white/5'
+                        ? 'border-brand-gold bg-brand-gold/15 text-brand-goldText'
+                        : 'border-black/10 text-brand-muted hover:bg-black/5'
                     }`}
                   >
                     <DogAvatar dog={dog} size={24} />
@@ -196,7 +196,7 @@ async function TabContent({
         <ProgressSummary lessons={lessons} />
 
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-brand-gold">
+          <h2 className="text-lg font-bold text-brand-goldText">
             ระบบติดตามการเรียนสุนัข 10 เกม
           </h2>
           <Legend />
@@ -263,8 +263,8 @@ function ManageDog({
         </p>
 
         {referralCode ? (
-          <div className="mt-3 rounded-xl border border-white/5 bg-brand-bg/50 p-3">
-            <p className="break-all text-xs text-brand-gold">{`${appUrl}/r/${referralCode}`}</p>
+          <div className="mt-3 rounded-xl border border-black/5 bg-brand-bg/50 p-3">
+            <p className="break-all text-xs text-brand-goldText">{`${appUrl}/r/${referralCode}`}</p>
             <div className="mt-2">
               <QrButton url={`${appUrl}/r/${referralCode}`} filename="referral" />
             </div>
@@ -276,7 +276,7 @@ function ManageDog({
         )}
 
         <details className="mt-3">
-          <summary className="cursor-pointer text-sm text-brand-gold">
+          <summary className="cursor-pointer text-sm text-brand-goldText">
             อ่านเงื่อนไข
           </summary>
           <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-brand-muted">
@@ -300,7 +300,7 @@ function ManageDog({
           {owners.map((o) => (
             <li
               key={o.id}
-              className="flex items-center gap-3 rounded-xl border border-white/5 bg-brand-bg/50 px-3 py-2.5"
+              className="flex items-center gap-3 rounded-xl border border-black/5 bg-brand-bg/50 px-3 py-2.5"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-teal/20 text-xs text-brand-teal">
                 {(o.display_name ?? '?').slice(0, 1)}
@@ -313,7 +313,7 @@ function ManageDog({
         </ul>
 
         {/* Co-owner invites (link / QR) */}
-        <div className="mt-4 border-t border-white/10 pt-4">
+        <div className="mt-4 border-t border-black/10 pt-4">
           <p className="mb-2 text-sm font-medium text-brand-cream">
             เชิญเจ้าของร่วม
           </p>
@@ -325,9 +325,9 @@ function ManageDog({
                 return (
                   <div
                     key={inv.token}
-                    className="rounded-xl border border-white/5 bg-brand-bg/50 p-3"
+                    className="rounded-xl border border-black/5 bg-brand-bg/50 p-3"
                   >
-                    <p className="break-all text-xs text-brand-gold">{link}</p>
+                    <p className="break-all text-xs text-brand-goldText">{link}</p>
                     <p className="mt-1 text-[11px] text-brand-muted">
                       ใช้แล้ว {inv.used_count} ครั้ง
                       {inv.expires_at
@@ -341,7 +341,7 @@ function ManageDog({
                         <input type="hidden" name="token" value={inv.token} />
                         <button
                           type="submit"
-                          className="text-xs text-brand-muted hover:text-red-300"
+                          className="text-xs text-brand-muted hover:text-red-600"
                         >
                           ยกเลิกลิงก์
                         </button>
@@ -365,7 +365,7 @@ function ManageDog({
       </section>
 
       {dog.notes && (
-        <p className="rounded-card border border-white/5 bg-brand-bgSoft px-4 py-3 text-sm text-brand-muted">
+        <p className="rounded-card border border-black/5 bg-brand-bgSoft px-4 py-3 text-sm text-brand-muted">
           {dog.notes}
         </p>
       )}
@@ -393,7 +393,7 @@ function ManageDog({
           <ProfilePhotoUploader dogId={dog.id} />
         </div>
 
-        <div className="border-t border-white/10 pt-4">
+        <div className="border-t border-black/10 pt-4">
           <p className="mb-2 text-xs text-brand-muted">โซนอันตราย</p>
           <DeleteDogButton dogId={dog.id} dogName={dog.name} />
         </div>
@@ -466,8 +466,8 @@ function Banner({
 }) {
   const cls = {
     green: 'border-brand-green/25 bg-brand-green/10 text-brand-green',
-    red: 'border-red-500/30 bg-red-500/10 text-red-200',
-    amber: 'border-amber-500/30 bg-amber-500/10 text-amber-200',
+    red: 'border-red-500/30 bg-red-500/10 text-red-700',
+    amber: 'border-amber-500/30 bg-amber-500/10 text-amber-700',
   }[tone];
   return <p className={`mb-4 rounded-xl border px-4 py-2.5 text-sm ${cls}`}>{children}</p>;
 }

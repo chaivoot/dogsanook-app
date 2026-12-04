@@ -58,7 +58,7 @@ export default function WeightChart({
           </linearGradient>
         </defs>
         {grid.map((gy, i) => (
-          <line key={i} x1="0" y1={gy} x2={W} y2={gy} stroke="#3a2f27" strokeWidth="1" strokeDasharray="3 5" />
+          <line key={i} x1="0" y1={gy} x2={W} y2={gy} stroke="#e2ddd1" strokeWidth="1" strokeDasharray="3 5" />
         ))}
         {n > 1 && <path d={area} fill="url(#wcfill)" />}
         {n > 1 && (

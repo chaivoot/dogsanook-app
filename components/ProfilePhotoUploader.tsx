@@ -72,9 +72,9 @@ export default function ProfilePhotoUploader({ dogId }: { dogId: string }) {
         }}
         className="block w-full text-sm text-brand-muted file:mr-3 file:rounded-full file:border-0 file:bg-brand-gold file:px-4 file:py-2 file:font-semibold file:text-brand-ink disabled:opacity-60"
       />
-      {busy && <p className="text-xs text-brand-gold">กำลังอัปโหลด…</p>}
+      {busy && <p className="text-xs text-brand-goldText">กำลังอัปโหลด…</p>}
       {done && !busy && <p className="text-xs text-brand-green">✓ เปลี่ยนรูปแล้ว</p>}
-      {err && <p className="text-xs text-red-300">{err}</p>}
+      {err && <p className="text-xs text-red-600">{err}</p>}
     </div>
   );
 }

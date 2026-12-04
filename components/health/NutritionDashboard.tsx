@@ -197,13 +197,13 @@ function CurrentFoodCard({
     status?.tone === 'ok'
       ? 'text-brand-green'
       : status?.tone === 'over'
-        ? 'text-[#f0a0a0]'
-        : 'text-brand-gold';
+        ? 'text-[#c0392b]'
+        : 'text-brand-goldText';
 
   return (
-    <section className="rounded-card border border-white/5 bg-brand-bgSoft p-4">
+    <section className="rounded-card border border-black/5 bg-brand-bgSoft p-4">
       <div className="mb-3 flex items-center gap-2">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffcb05" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a6a00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 2v7c0 1.1.9 2 2 2h0a2 2 0 0 0 2-2V2M5 2v20M15 2c-1.5 1-2 3-2 6s.5 5 2 6v8" />
         </svg>
         <span className="text-[15px] font-semibold text-brand-cream">อาหารปัจจุบัน</span>
@@ -212,7 +212,7 @@ function CurrentFoodCard({
       {hasFood ? (
         <div className="space-y-3">
           {(dog.current_food != null || dog.current_food_grams != null) && (
-            <div className="rounded-2xl border border-white/5 bg-brand-bg/50 px-4 py-3">
+            <div className="rounded-2xl border border-black/5 bg-brand-bg/50 px-4 py-3">
               <div className="text-sm font-medium text-brand-cream">
                 {dog.current_food || 'อาหารมื้อหลัก'}
               </div>
@@ -230,7 +230,7 @@ function CurrentFoodCard({
           )}
 
           {treat != null && (
-            <div className="rounded-2xl border border-white/5 bg-brand-bg/50 px-4 py-3">
+            <div className="rounded-2xl border border-black/5 bg-brand-bg/50 px-4 py-3">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm font-medium text-brand-cream">
                   ขนมฝึก {dog.treat_note ? `· ${dog.treat_note}` : ''}
@@ -240,7 +240,7 @@ function CurrentFoodCard({
               {treatPct != null && (
                 <div
                   className={`mt-1 text-xs ${
-                    treatOverLimit ? 'text-[#f0a0a0]' : 'text-brand-muted'
+                    treatOverLimit ? 'text-[#c0392b]' : 'text-brand-muted'
                   }`}
                 >
                   {treatPct}% ของพลังงานต่อวัน
@@ -251,13 +251,13 @@ function CurrentFoodCard({
           )}
 
           {total != null && der != null && status ? (
-            <div className="rounded-2xl border border-white/5 bg-brand-bg/50 px-4 py-3">
+            <div className="rounded-2xl border border-black/5 bg-brand-bg/50 px-4 py-3">
               <div className="flex items-baseline justify-between text-sm">
                 <span className="text-brand-muted">ได้รับจริงรวม (อาหาร+ขนม)</span>
                 <span className="font-semibold text-brand-cream">≈ {total} kcal/วัน</span>
               </div>
               {/* track spans 0–140% of DER; the RER–DER band is the green zone */}
-              <div className="relative mt-2 h-2 rounded-full bg-[#3a2f27]">
+              <div className="relative mt-2 h-2 rounded-full bg-[#e2ddd1]">
                 {rer != null && (
                   <div
                     className="absolute inset-y-0 rounded-full bg-brand-green/25"
@@ -281,12 +281,12 @@ function CurrentFoodCard({
                 />
                 {rer != null && (
                   <span
-                    className="absolute -top-0.5 h-3 w-0.5 bg-white/40"
+                    className="absolute -top-0.5 h-3 w-0.5 bg-black/30"
                     style={{ left: `${(rer / der) * 100 / 1.4}%` }}
                   />
                 )}
                 <span
-                  className="absolute -top-0.5 h-3 w-0.5 bg-white/60"
+                  className="absolute -top-0.5 h-3 w-0.5 bg-black/40"
                   style={{ left: `${100 / 1.4}%` }}
                 />
               </div>
@@ -312,7 +312,7 @@ function CurrentFoodCard({
       )}
 
       <details className="mt-3">
-        <summary className="cursor-pointer text-sm text-brand-gold">
+        <summary className="cursor-pointer text-sm text-brand-goldText">
           {hasFood ? 'แก้ไขอาหารปัจจุบัน' : '+ บันทึกอาหารปัจจุบัน'}
         </summary>
         <form action={saveCurrentFood} className="mt-3 space-y-3">
@@ -366,7 +366,7 @@ function CurrentFoodCard({
             kcal/100ก. ดูได้จากถุงอาหาร (Metabolizable Energy) — ใส่เพื่อเทียบกับ DER
           </p>
 
-          <div className="border-t border-white/10 pt-3">
+          <div className="border-t border-black/10 pt-3">
             <div className="mb-1 text-sm font-medium text-brand-cream">ขนมฝึก (ต่อวัน)</div>
             <div className="grid grid-cols-2 gap-2">
               <div>

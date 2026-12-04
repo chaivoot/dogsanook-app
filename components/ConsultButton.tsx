@@ -6,7 +6,7 @@ export default function ConsultButton({ label }: { label: string }) {
   return (
     <a
       href={`tel:${tel}`}
-      className="flex items-center justify-center gap-2 rounded-card border border-brand-gold/50 px-6 py-3 font-semibold text-brand-gold transition hover:bg-brand-gold/10"
+      className="flex items-center justify-center gap-2 rounded-card border border-brand-gold/50 px-6 py-3 font-semibold text-brand-goldText transition hover:bg-brand-gold/10"
     >
       <svg
         width="18"

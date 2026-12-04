@@ -15,23 +15,24 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          bg: '#221b16', // espresso base background
-          bgSoft: '#2c231d', // elevated dark surface
-          bgSofter: '#372c24', // hover / raised
-          card: '#fbf6ec', // cream game card
-          cream: '#fdf9f0',
-          gold: '#ffcb05', // brand yellow (from the logo) — buttons, progress, numbers
+          bg: '#e9e4d8', // light warm gray-cream base background (deepest)
+          bgSoft: '#ffffff', // elevated surface / section cards (white)
+          bgSofter: '#ddd6c8', // hover / raised
+          card: '#faf6ee', // cream card — distinct from white sections & page
+          cream: '#2a2018', // PRIMARY TEXT (dark on light bg)
+          gold: '#ffcb05', // brand yellow — button fills, progress
           goldDark: '#e6b800',
+          goldText: '#9a6a00', // readable gold for TEXT/accents on light bg
           goldSoft: '#ffe9a3',
           teal: '#00848e', // brand teal (from the logo)
           tealDark: '#006b73',
-          green: '#7cb342', // success / "allowed" status
-          greenDark: '#5f9a34',
-          blue: '#3b82f6', // owner "practiced" accent
-          blueDark: '#2563eb',
-          ink: '#2a2018', // text on cream cards
-          muted: '#9c9088', // muted text on dark
-          mutedInk: '#8a7f74', // muted text on cream
+          green: '#5f9a34', // success / "allowed" status (readable on light)
+          greenDark: '#4e7f2b',
+          blue: '#2563eb', // owner "practiced" accent
+          blueDark: '#1d4ed8',
+          ink: '#2a2018', // text on cards
+          muted: '#6b6258', // muted text on light
+          mutedInk: '#8a7f74', // muted text on cream/white cards
           line: '#06c755', // official LINE green
         },
       },

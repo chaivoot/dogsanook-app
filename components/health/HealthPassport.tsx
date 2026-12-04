@@ -133,8 +133,8 @@ const REACTION_LABEL: Record<string, string> = {
 };
 const REACTION_CLASS: Record<string, string> = {
   none: 'bg-brand-green/15 text-brand-green',
-  mild: 'bg-amber-500/15 text-amber-300',
-  severe: 'bg-red-500/15 text-[#f0a0a0]',
+  mild: 'bg-amber-500/15 text-amber-700',
+  severe: 'bg-red-500/15 text-[#c0392b]',
 };
 
 /** Brand input (with suggestions) — sits right after the vaccine type. */
@@ -193,7 +193,7 @@ function VaccineGroup({
   doses: Vaccination[];
 }) {
   return (
-    <div className="rounded-xl border border-white/5 bg-brand-bg/50 p-3">
+    <div className="rounded-xl border border-black/5 bg-brand-bg/50 p-3">
       <div className="flex items-center justify-between">
         <div className="text-sm font-medium text-brand-cream">{name}</div>
         <span className="text-xs text-brand-muted">{doses.length} เข็ม</span>
@@ -204,7 +204,7 @@ function VaccineGroup({
             <div className="flex items-center gap-2">
               <span
                 className={`h-2 w-2 shrink-0 rounded-full ${
-                  i === 0 ? 'bg-brand-green' : 'bg-white/20'
+                  i === 0 ? 'bg-brand-green' : 'bg-black/10'
                 }`}
               />
               <span className="min-w-0 flex-1 text-brand-muted">
@@ -224,12 +224,12 @@ function VaccineGroup({
                 ) : null}
               </span>
               <details>
-                <summary className="cursor-pointer list-none text-brand-gold [&::-webkit-details-marker]:hidden">
+                <summary className="cursor-pointer list-none text-brand-goldText [&::-webkit-details-marker]:hidden">
                   แก้ไข
                 </summary>
                 <form
                   action={updateVaccination}
-                  className="mt-2 space-y-2 rounded-lg border border-white/5 bg-brand-bgSoft p-2"
+                  className="mt-2 space-y-2 rounded-lg border border-black/5 bg-brand-bgSoft p-2"
                 >
                   <input type="hidden" name="dogId" value={dogId} />
                   <input type="hidden" name="vaccId" value={v.id} />
@@ -275,7 +275,7 @@ function VaccineGroup({
               <form action={deleteVaccination}>
                 <input type="hidden" name="dogId" value={dogId} />
                 <input type="hidden" name="vaccId" value={v.id} />
-                <button type="submit" className="text-brand-muted hover:text-red-300">
+                <button type="submit" className="text-brand-muted hover:text-red-600">
                   ลบ
                 </button>
               </form>
@@ -284,7 +284,7 @@ function VaccineGroup({
         ))}
       </ul>
       <details className="mt-2">
-        <summary className="cursor-pointer text-xs text-brand-gold">
+        <summary className="cursor-pointer text-xs text-brand-goldText">
           ฉีดเพิ่ม (บันทึกเข็มใหม่)
         </summary>
         <RecordDoseForm dogId={dogId} name={name} />
@@ -335,7 +335,7 @@ function VaccineDueRow({
   const countdown =
     days === 0 ? 'วันนี้' : overdue ? `เลย ${Math.abs(days)} วัน` : `อีก ${days} วัน`;
   return (
-    <details className="overflow-hidden rounded-2xl border border-white/5 bg-brand-bg/50">
+    <details className="overflow-hidden rounded-2xl border border-black/5 bg-brand-bg/50">
       <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
         <div
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
@@ -347,7 +347,7 @@ function VaccineDueRow({
             height="16"
             viewBox="0 0 24 24"
             fill="none"
-            stroke={overdue ? '#f0a0a0' : '#ffcb05'}
+            stroke={overdue ? '#c0392b' : '#9a6a00'}
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -362,14 +362,14 @@ function VaccineDueRow({
           <div className="truncate text-[13px] font-medium text-brand-cream">{v.name}</div>
           <div className="truncate text-[11px] text-brand-muted">
             {fmtDate(v.next_due_on)} ·{' '}
-            <span className={overdue ? 'text-[#f0a0a0]' : 'text-brand-gold'}>{countdown}</span>
+            <span className={overdue ? 'text-[#c0392b]' : 'text-brand-goldText'}>{countdown}</span>
           </div>
         </div>
         <span className="shrink-0 rounded-full bg-brand-gold px-3 py-1.5 text-xs font-semibold text-brand-ink">
           ฉีดแล้ว
         </span>
       </summary>
-      <div className="border-t border-white/5 px-3 py-2.5">
+      <div className="border-t border-black/5 px-3 py-2.5">
         <RecordDoseForm dogId={dogId} name={v.name} />
       </div>
     </details>
@@ -399,7 +399,7 @@ function Chip({
 }) {
   if (tone === 'teal') {
     return (
-      <span className="rounded-full bg-brand-teal/15 px-3 py-1 text-xs text-[#4fd1c5]">
+      <span className="rounded-full bg-brand-teal/15 px-3 py-1 text-xs text-[#00848e]">
         {children}
       </span>
     );
@@ -436,7 +436,7 @@ export default function HealthPassport({
   const vaccineGroups = groupByName(vaccinations);
 
   return (
-    <section className="overflow-hidden rounded-card border border-white/5 bg-brand-bgSoft">
+    <section className="overflow-hidden rounded-card border border-black/5 bg-brand-bgSoft">
       {/* ── hero ─────────────────────────────────────────────── */}
       <div className="px-5 pb-5 pt-6 text-center">
         <div
@@ -478,10 +478,10 @@ export default function HealthPassport({
       <div className="space-y-5 px-5 pb-6">
         {/* ── weight + DER ──────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-white/5 bg-brand-bg/50 p-4">
+          <div className="rounded-2xl border border-black/5 bg-brand-bg/50 p-4">
             <div className="text-xs text-brand-muted">น้ำหนัก</div>
             <div className="mt-1 flex items-baseline gap-1">
-              <span className="text-3xl font-bold text-brand-gold">
+              <span className="text-3xl font-bold text-brand-goldText">
                 {dog.weight_kg ?? '–'}
               </span>
               <span className="text-sm text-brand-muted">กก.</span>
@@ -489,11 +489,11 @@ export default function HealthPassport({
             <WeightTrend logs={weightLogs} />
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-white/5 bg-brand-bg/50 p-4">
+          <div className="flex items-center gap-3 rounded-2xl border border-black/5 bg-brand-bg/50 p-4">
             {der != null ? (
               <DerRing der={der} />
             ) : (
-              <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border border-dashed border-white/15 text-center text-[10px] text-brand-muted">
+              <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border border-dashed border-black/10 text-center text-[10px] text-brand-muted">
                 ใส่น้ำหนัก
               </div>
             )}
@@ -526,7 +526,7 @@ export default function HealthPassport({
               <Measure label="รอบปาก" value={dog.muzzle_cm} />
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed border-white/10 px-3 py-3 text-center text-xs text-brand-muted">
+            <p className="rounded-xl border border-dashed border-black/10 px-3 py-3 text-center text-xs text-brand-muted">
               ยังไม่ได้บันทึกขนาดตัว — เพิ่มได้ที่ “แก้ไขข้อมูลสุขภาพ” ด้านล่าง
             </p>
           )}
@@ -543,7 +543,7 @@ export default function HealthPassport({
               ))
             ) : nextDue ? (
               // nothing due this month — show the next one as a calm info row
-              <div className="flex items-center gap-3 rounded-2xl border border-white/5 bg-brand-bg/50 px-3.5 py-3">
+              <div className="flex items-center gap-3 rounded-2xl border border-black/5 bg-brand-bg/50 px-3.5 py-3">
                 <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-brand-green/15">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ab648" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
@@ -560,7 +560,7 @@ export default function HealthPassport({
                 <span className="shrink-0 text-xs text-brand-muted">อีก {nextDue.days} วัน</span>
               </div>
             ) : (
-              <div className="flex items-center gap-3 rounded-2xl border border-white/5 bg-brand-bg/50 px-3.5 py-3">
+              <div className="flex items-center gap-3 rounded-2xl border border-black/5 bg-brand-bg/50 px-3.5 py-3">
                 <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-brand-green/15">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7ab648" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
@@ -581,21 +581,21 @@ export default function HealthPassport({
 
             {/* allergies */}
             <div className="flex gap-2.5">
-              <div className="flex-1 rounded-2xl border border-white/5 bg-brand-bg/50 px-3.5 py-3">
+              <div className="flex-1 rounded-2xl border border-black/5 bg-brand-bg/50 px-3.5 py-3">
                 <div className="text-xs text-brand-muted">แพ้อาหาร</div>
                 <div
                   className={`mt-0.5 text-[13px] font-medium ${
-                    dog.food_allergies ? 'text-[#f0a0a0]' : 'text-brand-cream'
+                    dog.food_allergies ? 'text-[#c0392b]' : 'text-brand-cream'
                   }`}
                 >
                   {dog.food_allergies || 'ไม่มี / ยังไม่ระบุ'}
                 </div>
               </div>
-              <div className="flex-1 rounded-2xl border border-white/5 bg-brand-bg/50 px-3.5 py-3">
+              <div className="flex-1 rounded-2xl border border-black/5 bg-brand-bg/50 px-3.5 py-3">
                 <div className="text-xs text-brand-muted">แพ้ยา</div>
                 <div
                   className={`mt-0.5 text-[13px] font-medium ${
-                    dog.drug_allergies ? 'text-[#f0a0a0]' : 'text-brand-cream'
+                    dog.drug_allergies ? 'text-[#c0392b]' : 'text-brand-cream'
                   }`}
                 >
                   {dog.drug_allergies || 'ไม่มี / ยังไม่ระบุ'}
@@ -607,7 +607,7 @@ export default function HealthPassport({
           {/* manage vaccines, grouped by type with per-vaccine "ฉีดเพิ่ม" */}
           {vaccineGroups.length > 0 && (
             <details className="mt-2.5">
-              <summary className="cursor-pointer text-sm text-brand-gold">
+              <summary className="cursor-pointer text-sm text-brand-goldText">
                 ดูวัคซีนทั้งหมด ({vaccinations.length})
               </summary>
               <div className="mt-2 space-y-2">
@@ -624,7 +624,7 @@ export default function HealthPassport({
           )}
 
           <details className="mt-2.5">
-            <summary className="cursor-pointer text-sm text-brand-gold">
+            <summary className="cursor-pointer text-sm text-brand-goldText">
               + เพิ่มวัคซีน
             </summary>
             <ResetForm action={addVaccination} className="mt-3 space-y-2">
@@ -685,7 +685,7 @@ export default function HealthPassport({
 
         {/* ── full edit form ────────────────────────────────── */}
         <details>
-          <summary className="cursor-pointer text-sm text-brand-gold">
+          <summary className="cursor-pointer text-sm text-brand-goldText">
             แก้ไขข้อมูลสุขภาพทั้งหมด
           </summary>
           <form action={saveDogHealth} className="mt-3 space-y-3">

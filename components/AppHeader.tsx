@@ -6,7 +6,7 @@ import { isStaff } from '@/lib/auth';
 
 export default function AppHeader({ profile }: { profile: Profile }) {
   return (
-    <header className="sticky top-0 z-10 border-b border-white/5 bg-brand-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-10 border-b border-black/5 bg-brand-bg/90 backdrop-blur">
       <div className="mx-auto flex max-w-md items-center justify-between gap-3 px-5 py-3">
         <Link href="/dashboard">
           <Logo />

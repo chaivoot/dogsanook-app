@@ -17,7 +17,7 @@ export default function PhotoGallery({
 
   if (photos.length === 0) {
     return (
-      <p className="rounded-card border border-dashed border-white/10 px-4 py-8 text-center text-sm text-brand-muted">
+      <p className="rounded-card border border-dashed border-black/10 px-4 py-8 text-center text-sm text-brand-muted">
         ยังไม่มีรูปการฝึก · ครูจะอัปโหลดรูปให้ และคุณเพิ่มรูปของตัวเองในแต่ละเกมได้
       </p>
     );
@@ -30,7 +30,7 @@ export default function PhotoGallery({
         return (
           <figure
             key={photo.id}
-            className="overflow-hidden rounded-2xl border border-white/5 bg-brand-bgSoft"
+            className="overflow-hidden rounded-2xl border border-black/5 bg-brand-bgSoft"
           >
             {photo.media_type === 'video' ? (
               <video
@@ -58,7 +58,7 @@ export default function PhotoGallery({
                   <button
                     type="submit"
                     aria-label="ลบรูป"
-                    className="shrink-0 text-red-300 hover:text-red-200"
+                    className="shrink-0 text-red-600 hover:text-red-700"
                   >
                     ลบ
                   </button>

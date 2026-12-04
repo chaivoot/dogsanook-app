@@ -113,7 +113,7 @@ export default function OwnerGameCard({
   return (
     <div className="game-card">
       <div className="flex items-center gap-3">
-        <span className="text-xl font-bold text-brand-gold">{num}</span>
+        <span className="text-xl font-bold text-brand-goldText">{num}</span>
         <div>
           <h3 className="text-lg font-semibold text-brand-ink">
             {lesson.name_th}

@@ -66,7 +66,7 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
               {avoid.map((a) => (
                 <span
                   key={a}
-                  className="mr-1.5 inline-block rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] text-red-200"
+                  className="mr-1.5 inline-block rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] text-red-700"
                 >
                   {a}
                 </span>
@@ -81,7 +81,7 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
             — ปริมาณจริงขึ้นกับ kcal ของอาหารแต่ละสูตร
           </p>
 
-          <div className="my-4 border-t border-white/10" />
+          <div className="my-4 border-t border-black/10" />
         </>
       )}
 
@@ -92,7 +92,7 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
           height="18"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#ffcb05"
+          stroke="#9a6a00"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -105,7 +105,7 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
         </span>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-brand-muted">
-        <span className="text-brand-gold">Certified Pet Nutrition Coach (NAVC)</span> —
+        <span className="text-brand-goldText">Certified Pet Nutrition Coach (NAVC)</span> —
         ให้คำปรึกษาและออกแบบมื้ออาหารให้เหมาะกับน้องของคุณโดยเฉพาะ
       </p>
       <a

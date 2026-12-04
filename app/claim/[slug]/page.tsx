@@ -34,14 +34,14 @@ export default async function ClaimPage({
           {campaign.name}
         </h1>
         {campaign.partner && (
-          <p className="mt-1 text-sm text-brand-gold">
+          <p className="mt-1 text-sm text-brand-goldText">
             ร่วมกับ {campaign.partner}
           </p>
         )}
       </div>
 
       {campaign.description && (
-        <div className="mt-5 rounded-card border border-white/5 bg-brand-bgSoft px-5 py-4">
+        <div className="mt-5 rounded-card border border-black/5 bg-brand-bgSoft px-5 py-4">
           <Markdown>{campaign.description}</Markdown>
         </div>
       )}
@@ -166,7 +166,7 @@ function ClaimSuccess({ code }: { code: string }) {
       </p>
       <div className="mt-4 rounded-card border border-brand-gold/40 bg-brand-gold/10 px-4 py-4">
         <p className="text-xs text-brand-muted">รหัสอ้างอิง</p>
-        <p className="mt-1 text-2xl font-bold tracking-widest text-brand-gold">
+        <p className="mt-1 text-2xl font-bold tracking-widest text-brand-goldText">
           {code}
         </p>
       </div>

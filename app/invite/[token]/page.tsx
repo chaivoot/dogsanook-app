@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-white/5 bg-brand-bg/90">
+      <header className="border-b border-black/5 bg-brand-bg/90">
         <div className="mx-auto flex max-w-md items-center px-5 py-3">
           <Link href="/">
             <Logo />
@@ -108,7 +108,7 @@ export default async function InvitePage({
         </p>
 
         {searchParams.e === 'invalid' && (
-          <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+          <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-700">
             ลิงก์นี้ใช้ไม่ได้แล้ว
           </p>
         )}

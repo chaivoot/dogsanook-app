@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
 body {
-  background-color: #221b16;
-  color: #f5efe6;
+  background-color: #e9e4d8;
+  color: #2a2018;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -24,12 +24,12 @@ body {
 
   .btn-outline {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-brand-gold/60
-      px-6 py-3 font-semibold text-brand-gold transition hover:bg-brand-gold/10 active:scale-[0.98];
+      px-6 py-3 font-semibold text-brand-goldText transition hover:bg-brand-gold/10 active:scale-[0.98];
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/10
-      bg-white/5 px-4 py-2 text-sm font-medium text-brand-cream transition hover:bg-white/10;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-black/10
+      bg-black/5 px-4 py-2 text-sm font-medium text-brand-cream transition hover:bg-black/10;
   }
 
   /* Cream game card, as on the /mommam page */
@@ -38,7 +38,7 @@ body {
   }
 
   .dark-card {
-    @apply rounded-card border border-white/5 bg-brand-bgSoft p-5;
+    @apply rounded-card border border-black/5 bg-brand-bgSoft p-5;
   }
 
   .status-badge {
@@ -50,7 +50,7 @@ body {
   }
 
   .input {
-    @apply w-full rounded-xl border border-white/10 bg-brand-bg px-4 py-2.5 text-brand-cream
+    @apply w-full rounded-xl border border-black/10 bg-brand-bg px-4 py-2.5 text-brand-cream
       placeholder:text-brand-muted/60 focus:border-brand-gold focus:outline-none focus:ring-1
       focus:ring-brand-gold;
   }
@@ -69,7 +69,7 @@ body {
   @apply text-xl;
 }
 .markdown h2 {
-  @apply text-lg text-brand-gold;
+  @apply text-lg text-brand-goldText;
 }
 .markdown h3 {
   @apply text-base;
@@ -84,7 +84,7 @@ body {
   @apply my-3 list-decimal space-y-1 pl-5;
 }
 .markdown a {
-  @apply text-brand-gold underline;
+  @apply text-brand-goldText underline;
 }
 .markdown strong {
   @apply font-semibold text-brand-cream;
@@ -96,8 +96,8 @@ body {
   @apply my-3 max-w-full rounded-xl;
 }
 .markdown hr {
-  @apply my-6 border-white/10;
+  @apply my-6 border-black/10;
 }
 .markdown code {
-  @apply rounded bg-white/10 px-1 py-0.5 text-sm;
+  @apply rounded bg-black/10 px-1 py-0.5 text-sm;
 }
