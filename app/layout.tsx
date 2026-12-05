@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import LangProvider from '@/components/LangProvider';
+import BreedDatalist from '@/components/BreedDatalist';
 import { getLocale } from '@/lib/i18n-server';
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-dvh font-sans antialiased">
         <LangProvider locale={locale}>{children}</LangProvider>
+        <BreedDatalist />
       </body>
     </html>
   );

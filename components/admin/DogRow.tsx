@@ -116,7 +116,7 @@ export default function DogRow({
             </div>
             <div>
               <label className="label">พันธุ์</label>
-              <input name="breed" defaultValue={dog.breed ?? ''} className="input" />
+              <input name="breed" defaultValue={dog.breed ?? ''} className="input" list="dog-breeds" />
             </div>
             <div>
               <label className="label">โน้ต</label>

@@ -382,7 +382,7 @@ function ManageDog({
           </div>
           <div>
             <label className="label">พันธุ์</label>
-            <input name="breed" defaultValue={dog.breed ?? ''} className="input" />
+            <input name="breed" defaultValue={dog.breed ?? ''} className="input" list="dog-breeds" />
           </div>
           <div>
             <label className="label">โน้ต</label>
@@ -421,7 +421,7 @@ function AddDogForm() {
         </div>
         <div>
           <label className="label">{t('dog.breed')}</label>
-          <input name="breed" className="input" placeholder={t('dog.breed.ph')} />
+          <input name="breed" className="input" placeholder={t('dog.breed.ph')} list="dog-breeds" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>

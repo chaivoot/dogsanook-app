@@ -106,7 +106,7 @@ export default async function AdminPage({
                 </div>
                 <div>
                   <label className="label">พันธุ์</label>
-                  <input name="breed" className="input" placeholder="เช่น Shetland Sheepdog" />
+                  <input name="breed" className="input" placeholder="เช่น Shetland Sheepdog" list="dog-breeds" />
                 </div>
                 <div>
                   <label className="label">เจ้าของ</label>
