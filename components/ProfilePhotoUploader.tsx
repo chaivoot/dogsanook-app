@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { STORAGE_BUCKET } from '@/lib/types';
 import { createMediaUploadUrl, setDogProfilePhoto } from '@/app/_actions/media';
+import { useT } from '@/components/LangProvider';
 
 /** Upload/replace a dog's profile photo, straight to storage (no size limit
  *  from the serverless function). Works for owners and staff. */
@@ -14,6 +15,7 @@ export default function ProfilePhotoUploader({ dogId }: { dogId: string }) {
   const [done, setDone] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const t = useT();
   const MAX_MB = 15;
 
   async function handleFile(file: File) {
@@ -21,13 +23,13 @@ export default function ProfilePhotoUploader({ dogId }: { dogId: string }) {
     setDone(false);
 
     if (!file.type.startsWith('image')) {
-      setErr('เลือกไฟล์รูปภาพเท่านั้น');
+      setErr(t('misc.photo.imgOnly'));
       if (inputRef.current) inputRef.current.value = '';
       return;
     }
     const mb = file.size / (1024 * 1024);
     if (mb > MAX_MB) {
-      setErr(`รูปใหญ่เกินไป (${mb.toFixed(0)}MB) · สูงสุด ${MAX_MB}MB`);
+      setErr(`${t('misc.photo.tooBigPre')} (${mb.toFixed(0)}MB) · ${t('misc.upload.max')} ${MAX_MB}MB`);
       if (inputRef.current) inputRef.current.value = '';
       return;
     }
@@ -53,7 +55,7 @@ export default function ProfilePhotoUploader({ dogId }: { dogId: string }) {
       if (inputRef.current) inputRef.current.value = '';
       router.refresh();
     } catch {
-      setErr('อัปโหลดไม่สำเร็จ ลองใหม่');
+      setErr(t('misc.photo.fail'));
     } finally {
       setBusy(false);
     }
@@ -72,8 +74,8 @@ export default function ProfilePhotoUploader({ dogId }: { dogId: string }) {
         }}
         className="block w-full text-sm text-brand-muted file:mr-3 file:rounded-full file:border-0 file:bg-brand-gold file:px-4 file:py-2 file:font-semibold file:text-brand-ink disabled:opacity-60"
       />
-      {busy && <p className="text-xs text-brand-goldText">กำลังอัปโหลด…</p>}
-      {done && !busy && <p className="text-xs text-brand-green">✓ เปลี่ยนรูปแล้ว</p>}
+      {busy && <p className="text-xs text-brand-goldText">{t('misc.photo.busy')}</p>}
+      {done && !busy && <p className="text-xs text-brand-green">{t('misc.photo.done')}</p>}
       {err && <p className="text-xs text-red-600">{err}</p>}
     </div>
   );

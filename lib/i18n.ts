@@ -1,6 +1,11 @@
 // Lightweight i18n: a TH/EN dictionary + a translator, usable in both server
 // and client components. Locale is stored in the `ds_lang` cookie (default th).
 
+import * as health from './i18n/health';
+import * as admin from './i18n/admin';
+import * as games from './i18n/games';
+import * as misc from './i18n/misc';
+
 export type Locale = 'th' | 'en';
 export const LOCALES: Locale[] = ['th', 'en'];
 export const DEFAULT_LOCALE: Locale = 'th';
@@ -8,7 +13,7 @@ export const LOCALE_COOKIE = 'ds_lang';
 
 type Dict = Record<string, string>;
 
-const th: Dict = {
+const thBase: Dict = {
   // common / header / nav
   'common.signOut': 'ออกจากระบบ',
   'common.admin': 'แอดมิน',
@@ -73,7 +78,7 @@ const th: Dict = {
   'manage.heading': 'จัดการ',
 };
 
-const en: Dict = {
+const enBase: Dict = {
   'common.signOut': 'Sign out',
   'common.admin': 'Admin',
   'common.loginLine': 'Sign in with LINE',
@@ -131,6 +136,11 @@ const en: Dict = {
   'training.heading': 'Training for ',
   'manage.heading': 'Manage ',
 };
+
+// Merge the base dictionary with each namespace module. Namespace modules own
+// their own keys, so parallel work on different feature areas never collides.
+const th: Dict = { ...thBase, ...health.th, ...admin.th, ...games.th, ...misc.th };
+const en: Dict = { ...enBase, ...health.en, ...admin.en, ...games.en, ...misc.en };
 
 const TABLES: Record<Locale, Dict> = { th, en };
 

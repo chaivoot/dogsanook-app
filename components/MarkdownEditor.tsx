@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Markdown from '@/components/Markdown';
+import { useT } from '@/components/LangProvider';
 
 /**
  * A friendly Markdown editor: toolbar buttons insert correct syntax (so no
@@ -21,6 +22,7 @@ export default function MarkdownEditor({
 }) {
   const [value, setValue] = useState(defaultValue);
   const ref = useRef<HTMLTextAreaElement>(null);
+  const t = useT();
 
   function restore(pos: number) {
     requestAnimationFrame(() => {
@@ -48,7 +50,7 @@ export default function MarkdownEditor({
     if (!ta) return;
     const start = ta.selectionStart;
     const end = ta.selectionEnd;
-    const sel = value.slice(start, end) || 'ข้อความ';
+    const sel = value.slice(start, end) || t('misc.md.sampleText');
     const next = value.slice(0, start) + token + sel + token + value.slice(end);
     setValue(next);
     restore(start + token.length + sel.length + token.length);
@@ -61,16 +63,16 @@ export default function MarkdownEditor({
     <div>
       <div className="mb-2 flex flex-wrap gap-1.5">
         <button type="button" className={btn} onClick={() => prefixLine('# ')}>
-          หัวข้อใหญ่
+          {t('misc.md.h1')}
         </button>
         <button type="button" className={btn} onClick={() => prefixLine('## ')}>
-          หัวข้อรอง
+          {t('misc.md.h2')}
         </button>
         <button type="button" className={btn} onClick={() => wrap('**')}>
-          ตัวหนา
+          {t('misc.md.bold')}
         </button>
         <button type="button" className={btn} onClick={() => prefixLine('- ')}>
-          รายการ
+          {t('misc.md.list')}
         </button>
       </div>
 
@@ -86,7 +88,7 @@ export default function MarkdownEditor({
 
       {value.trim() && (
         <div className="mt-3">
-          <p className="mb-1 text-xs text-brand-muted">ตัวอย่างที่ลูกค้าจะเห็น:</p>
+          <p className="mb-1 text-xs text-brand-muted">{t('misc.md.previewLabel')}</p>
           <div className="rounded-card border border-black/5 bg-brand-bgSoft px-4 py-3">
             <Markdown>{value}</Markdown>
           </div>

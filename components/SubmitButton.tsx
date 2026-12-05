@@ -1,6 +1,7 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
+import { useT } from '@/components/LangProvider';
 
 /**
  * Submit button that reflects the form's pending state — shows a "working"
@@ -10,16 +11,17 @@ import { useFormStatus } from 'react-dom';
 export default function SubmitButton({
   children,
   className = 'btn-gold',
-  pendingText = 'กำลังบันทึก…',
+  pendingText,
 }: {
   children: React.ReactNode;
   className?: string;
   pendingText?: string;
 }) {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button type="submit" disabled={pending} className={className}>
-      {pending ? pendingText : children}
+      {pending ? pendingText ?? t('misc.saving') : children}
     </button>
   );
 }

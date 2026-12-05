@@ -1,5 +1,6 @@
 import type { Dog, Vaccination, WeightLog } from '@/lib/types';
-import { dailyEnergy, ageLabelTh, ACTIVITY_LABEL_TH, type ActivityLevel } from '@/lib/der';
+import { dailyEnergy, ageYearsMonths, ACTIVITY_LABEL_KEY, type ActivityLevel } from '@/lib/der';
+import { getT } from '@/lib/i18n-server';
 import SubmitButton from '@/components/SubmitButton';
 import ResetForm from '@/components/ResetForm';
 import DerRing from './DerRing';
@@ -28,7 +29,22 @@ function fmtDate(iso: string | null): string {
   return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
 }
 
-const SEX_TH: Record<string, string> = { male: 'เพศผู้', female: 'เพศเมีย' };
+const SEX_KEY: Record<string, string> = {
+  male: 'health.sexFull.male',
+  female: 'health.sexFull.female',
+};
+
+/** Compose an age label from whole years/months with translated unit words. */
+function ageText(
+  p: { years: number; months: number } | null,
+  t: (key: string) => string,
+): string | null {
+  if (!p) return null;
+  const { years, months } = p;
+  if (years === 0) return `${months} ${t('nutri.age.months')}`;
+  if (months === 0) return `${years} ${t('nutri.age.years')}`;
+  return `${years} ${t('nutri.age.years')} ${months} ${t('nutri.age.months')}`;
+}
 
 /** Whole days from today until `iso` (negative = overdue), date-only. */
 function daysUntil(iso: string | null): number | null {
@@ -126,10 +142,10 @@ const VACCINE_BRANDS = [
   'Bronchi-Shield',
 ];
 
-const REACTION_LABEL: Record<string, string> = {
-  none: 'ไม่แพ้ / ปกติดี',
-  mild: 'มีอาการเล็กน้อย',
-  severe: 'แพ้รุนแรง',
+const REACTION_LABEL_KEY: Record<string, string> = {
+  none: 'health.reaction.none',
+  mild: 'health.reaction.mild',
+  severe: 'health.reaction.severe',
 };
 const REACTION_CLASS: Record<string, string> = {
   none: 'bg-brand-green/15 text-brand-green',
@@ -139,12 +155,13 @@ const REACTION_CLASS: Record<string, string> = {
 
 /** Brand input (with suggestions) — sits right after the vaccine type. */
 function BrandField({ brand }: { brand?: string | null }) {
+  const t = getT();
   return (
     <input
       name="brand"
       defaultValue={brand ?? ''}
       className="input"
-      placeholder="ยี่ห้อ (เช่น Vanguard, Nobivac)"
+      placeholder={t('health.vacc.brand.ph')}
       list="vaccine-brands"
     />
   );
@@ -158,24 +175,25 @@ function ReactionFields({
   reaction?: string | null;
   reactionNote?: string | null;
 }) {
+  const t = getT();
   return (
     <div className="grid grid-cols-2 gap-2">
       <div>
-        <label className="label">หลังฉีด</label>
+        <label className="label">{t('health.vacc.afterShot')}</label>
         <select name="reaction" defaultValue={reaction ?? ''} className="input">
-          <option value="">— ไม่ระบุ —</option>
-          <option value="none">ไม่แพ้ / ปกติดี</option>
-          <option value="mild">มีอาการเล็กน้อย</option>
-          <option value="severe">แพ้รุนแรง</option>
+          <option value="">{t('health.unset')}</option>
+          <option value="none">{t('health.reaction.none')}</option>
+          <option value="mild">{t('health.reaction.mild')}</option>
+          <option value="severe">{t('health.reaction.severe')}</option>
         </select>
       </div>
       <div>
-        <label className="label">อาการ (ถ้ามี)</label>
+        <label className="label">{t('health.vacc.symptom')}</label>
         <input
           name="reaction_note"
           defaultValue={reactionNote ?? ''}
           className="input"
-          placeholder="เช่น บวมนิดหน่อย"
+          placeholder={t('health.vacc.symptom.ph')}
         />
       </div>
     </div>
@@ -192,11 +210,12 @@ function VaccineGroup({
   name: string;
   doses: Vaccination[];
 }) {
+  const t = getT();
   return (
     <div className="rounded-xl border border-black/5 bg-brand-bg/50 p-3">
       <div className="flex items-center justify-between">
         <div className="text-sm font-medium text-brand-cream">{name}</div>
-        <span className="text-xs text-brand-muted">{doses.length} เข็ม</span>
+        <span className="text-xs text-brand-muted">{doses.length} {t('health.vacc.doseCount')}</span>
       </div>
       <ul className="mt-2 space-y-1.5">
         {doses.map((v, i) => (
@@ -213,19 +232,19 @@ function VaccineGroup({
                 ) : null}
                 {fmtDate(v.given_on)}
                 {v.clinic ? ` · ${v.clinic}` : ''}
-                {v.next_due_on ? ` · ถัดไป ${fmtDate(v.next_due_on)}` : ''}
-                {v.reaction && REACTION_LABEL[v.reaction] ? (
+                {v.next_due_on ? ` · ${t('health.vacc.next')} ${fmtDate(v.next_due_on)}` : ''}
+                {v.reaction && REACTION_LABEL_KEY[v.reaction] ? (
                   <span
                     className={`ml-1 inline-block rounded-full px-1.5 py-0.5 text-[10px] ${REACTION_CLASS[v.reaction]}`}
                   >
-                    {REACTION_LABEL[v.reaction]}
+                    {t(REACTION_LABEL_KEY[v.reaction])}
                     {v.reaction_note ? ` · ${v.reaction_note}` : ''}
                   </span>
                 ) : null}
               </span>
               <details>
                 <summary className="cursor-pointer list-none text-brand-goldText [&::-webkit-details-marker]:hidden">
-                  แก้ไข
+                  {t('health.edit')}
                 </summary>
                 <form
                   action={updateVaccination}
@@ -238,13 +257,13 @@ function VaccineGroup({
                     required
                     defaultValue={v.name}
                     className="input"
-                    placeholder="ชื่อวัคซีน"
+                    placeholder={t('health.vacc.name.ph')}
                     list="vaccine-types"
                   />
                   <BrandField brand={v.brand} />
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="label">วันที่ฉีด</label>
+                      <label className="label">{t('health.vacc.givenOn')}</label>
                       <input
                         type="date"
                         name="given_on"
@@ -253,7 +272,7 @@ function VaccineGroup({
                       />
                     </div>
                     <div>
-                      <label className="label">เข็มถัดไป</label>
+                      <label className="label">{t('health.vacc.nextDue')}</label>
                       <input
                         type="date"
                         name="next_due_on"
@@ -266,17 +285,17 @@ function VaccineGroup({
                     name="clinic"
                     defaultValue={v.clinic ?? ''}
                     className="input"
-                    placeholder="โรงพยาบาลสัตว์ (ไม่บังคับ)"
+                    placeholder={t('health.vacc.clinic.ph')}
                   />
                   <ReactionFields reaction={v.reaction} reactionNote={v.reaction_note} />
-                  <SubmitButton>บันทึกการแก้ไข</SubmitButton>
+                  <SubmitButton>{t('health.vacc.saveEdit')}</SubmitButton>
                 </form>
               </details>
               <form action={deleteVaccination}>
                 <input type="hidden" name="dogId" value={dogId} />
                 <input type="hidden" name="vaccId" value={v.id} />
                 <button type="submit" className="text-brand-muted hover:text-red-600">
-                  ลบ
+                  {t('health.delete')}
                 </button>
               </form>
             </div>
@@ -285,7 +304,7 @@ function VaccineGroup({
       </ul>
       <details className="mt-2">
         <summary className="cursor-pointer text-xs text-brand-goldText">
-          ฉีดเพิ่ม (บันทึกเข็มใหม่)
+          {t('health.vacc.addDose')}
         </summary>
         <RecordDoseForm dogId={dogId} name={name} />
       </details>
@@ -295,6 +314,7 @@ function VaccineGroup({
 
 /** Pre-filled "record a new dose" form (vaccine name locked, 1-year default). */
 function RecordDoseForm({ dogId, name }: { dogId: string; name: string }) {
+  const t = getT();
   return (
     <ResetForm action={addVaccination} className="mt-2 space-y-2">
       <input type="hidden" name="dogId" value={dogId} />
@@ -302,20 +322,20 @@ function RecordDoseForm({ dogId, name }: { dogId: string; name: string }) {
       <BrandField />
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="label">วันที่ฉีด</label>
+          <label className="label">{t('health.vacc.givenOn')}</label>
           <input type="date" name="given_on" defaultValue={isoToday()} className="input" />
         </div>
         <div>
-          <label className="label">เข็มถัดไป</label>
+          <label className="label">{t('health.vacc.nextDue')}</label>
           <input type="date" name="next_due_on" defaultValue={isoPlusYear()} className="input" />
         </div>
       </div>
-      <input name="clinic" className="input" placeholder="โรงพยาบาลสัตว์ (ไม่บังคับ)" />
+      <input name="clinic" className="input" placeholder={t('health.vacc.clinic.ph')} />
       <ReactionFields />
       <p className="text-[11px] text-brand-muted">
-        ปกติกระตุ้นทุก 1 ปี — ปรับวันได้ตามที่สัตวแพทย์แนะนำ
+        {t('health.vacc.boosterHint')}
       </p>
-      <SubmitButton>บันทึกเข็มใหม่</SubmitButton>
+      <SubmitButton>{t('health.vacc.saveDose')}</SubmitButton>
     </ResetForm>
   );
 }
@@ -331,9 +351,14 @@ function VaccineDueRow({
   days: number;
   dogId: string;
 }) {
+  const t = getT();
   const overdue = days < 0;
   const countdown =
-    days === 0 ? 'วันนี้' : overdue ? `เลย ${Math.abs(days)} วัน` : `อีก ${days} วัน`;
+    days === 0
+      ? t('health.due.today')
+      : overdue
+        ? `${t('health.due.overduePre')}${Math.abs(days)}${t('health.due.overdueSuf')}`
+        : `${t('health.due.inPre')}${days}${t('health.due.inSuf')}`;
   return (
     <details className="overflow-hidden rounded-2xl border border-black/5 bg-brand-bg/50">
       <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
@@ -366,7 +391,7 @@ function VaccineDueRow({
           </div>
         </div>
         <span className="shrink-0 rounded-full bg-brand-gold px-3 py-1.5 text-xs font-semibold text-brand-ink">
-          ฉีดแล้ว
+          {t('health.vacc.markDone')}
         </span>
       </summary>
       <div className="border-t border-black/5 px-3 py-2.5">
@@ -420,11 +445,12 @@ export default function HealthPassport({
   weightLogs: WeightLog[];
   vaccinations: Vaccination[];
 }) {
+  const t = getT();
   const der = dailyEnergy(dog.weight_kg, {
     activity: dog.activity_level,
     neutered: dog.neutered,
   });
-  const age = ageLabelTh(dog.birthdate);
+  const age = ageText(ageYearsMonths(dog.birthdate), t);
   const hasMeasures =
     dog.chest_cm != null || dog.neck_cm != null || dog.muzzle_cm != null;
   const latestVacc = vaccinations[0] ?? null;
@@ -463,15 +489,15 @@ export default function HealthPassport({
 
         <h1 className="mt-3.5 text-2xl font-bold text-brand-cream">{dog.name}</h1>
         <p className="mt-0.5 text-sm text-brand-muted">
-          {dog.breed || 'ไม่ระบุพันธุ์'}
-          {dog.sex ? ` · ${SEX_TH[dog.sex]}` : ''}
+          {dog.breed || t('health.breed.unset')}
+          {dog.sex && SEX_KEY[dog.sex] ? ` · ${t(SEX_KEY[dog.sex])}` : ''}
         </p>
 
         <div className="mt-3 flex flex-wrap justify-center gap-2">
-          {age && <Chip>อายุ {age}</Chip>}
-          {dog.neutered === true && <Chip>ทำหมันแล้ว</Chip>}
-          {dog.neutered === false && <Chip>ยังไม่ทำหมัน</Chip>}
-          {dog.microchip_no && <Chip tone="teal">ไมโครชิป ✓</Chip>}
+          {age && <Chip>{t('health.age')} {age}</Chip>}
+          {dog.neutered === true && <Chip>{t('health.neutered.yes')}</Chip>}
+          {dog.neutered === false && <Chip>{t('health.neutered.no')}</Chip>}
+          {dog.microchip_no && <Chip tone="teal">{t('health.microchip')}</Chip>}
         </div>
       </div>
 
@@ -479,12 +505,12 @@ export default function HealthPassport({
         {/* ── weight + DER ──────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-black/5 bg-brand-bg/50 p-4">
-            <div className="text-xs text-brand-muted">น้ำหนัก</div>
+            <div className="text-xs text-brand-muted">{t('health.weight')}</div>
             <div className="mt-1 flex items-baseline gap-1">
               <span className="text-3xl font-bold text-brand-goldText">
                 {dog.weight_kg ?? '–'}
               </span>
-              <span className="text-sm text-brand-muted">กก.</span>
+              <span className="text-sm text-brand-muted">{t('health.kg')}</span>
             </div>
             <WeightTrend logs={weightLogs} />
           </div>
@@ -494,13 +520,13 @@ export default function HealthPassport({
               <DerRing der={der} />
             ) : (
               <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border border-dashed border-black/10 text-center text-[10px] text-brand-muted">
-                ใส่น้ำหนัก
+                {t('health.enterWeight')}
               </div>
             )}
             <div className="mt-2 text-sm font-semibold text-brand-cream">DER</div>
-            <div className="text-xs text-brand-muted">แคลอรีต่อวัน</div>
+            <div className="text-xs text-brand-muted">{t('health.der.perDay')}</div>
             <div className="mt-0.5 text-[11px] text-brand-teal">
-              {der != null ? 'คำนวณจากน้ำหนัก' : 'ยังคำนวณไม่ได้'}
+              {der != null ? t('health.der.fromWeight') : t('health.der.cannot')}
             </div>
           </div>
         </div>
@@ -509,28 +535,28 @@ export default function HealthPassport({
         <div>
           <div className="mb-3 flex items-center justify-between">
             <span className="text-[15px] font-semibold text-brand-cream">
-              ขนาดตัว{' '}
+              {t('health.measures')}{' '}
               <span className="text-xs font-normal text-brand-muted">
-                · ไว้เลือกไซซ์ตอนช้อป
+                {t('health.measures.hint')}
               </span>
             </span>
           </div>
           {hasMeasures ? (
             <div className="grid grid-cols-3 gap-2.5">
-              <Measure label="รอบอก" value={dog.chest_cm} />
-              <Measure label="รอบคอ" value={dog.neck_cm} />
-              <Measure label="รอบปาก" value={dog.muzzle_cm} />
+              <Measure label={t('health.chest')} value={dog.chest_cm} />
+              <Measure label={t('health.neck')} value={dog.neck_cm} />
+              <Measure label={t('health.muzzle')} value={dog.muzzle_cm} />
             </div>
           ) : (
             <p className="rounded-xl border border-dashed border-black/10 px-3 py-3 text-center text-xs text-brand-muted">
-              ยังไม่ได้บันทึกขนาดตัว — เพิ่มได้ที่ “แก้ไขข้อมูลสุขภาพ” ด้านล่าง
+              {t('health.measures.empty')}
             </p>
           )}
         </div>
 
         {/* ── health ────────────────────────────────────────── */}
         <div>
-          <div className="mb-3 text-[15px] font-semibold text-brand-cream">สุขภาพ</div>
+          <div className="mb-3 text-[15px] font-semibold text-brand-cream">{t('health.health')}</div>
           <div className="space-y-2.5">
             {/* vaccines due within 31 days (incl. overdue) — show them all */}
             {dueSoon.length > 0 ? (
@@ -547,13 +573,13 @@ export default function HealthPassport({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-medium text-brand-cream">
-                    วัคซีนครบถ้วน ✓
+                    {t('health.vacc.complete')}
                   </div>
                   <div className="text-xs text-brand-muted">
-                    เข็มถัดไป {nextDue.v.name} · {fmtDate(nextDue.v.next_due_on)}
+                    {t('health.vacc.nextDue')} {nextDue.v.name} · {fmtDate(nextDue.v.next_due_on)}
                   </div>
                 </div>
-                <span className="shrink-0 text-xs text-brand-muted">อีก {nextDue.days} วัน</span>
+                <span className="shrink-0 text-xs text-brand-muted">{t('health.due.inPre')}{nextDue.days}{t('health.due.inSuf')}</span>
               </div>
             ) : (
               <div className="flex items-center gap-3 rounded-2xl border border-black/5 bg-brand-bg/50 px-3.5 py-3">
@@ -564,12 +590,12 @@ export default function HealthPassport({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-medium text-brand-cream">
-                    {latestVacc ? latestVacc.name : 'วัคซีน'}
+                    {latestVacc ? latestVacc.name : t('health.vacc')}
                   </div>
                   <div className="text-xs text-brand-muted">
                     {latestVacc
-                      ? `ฉีดล่าสุด ${fmtDate(latestVacc.given_on)}`
-                      : 'ยังไม่มีประวัติวัคซีน'}
+                      ? `${t('health.vacc.lastGiven')} ${fmtDate(latestVacc.given_on)}`
+                      : t('health.vacc.noHistory')}
                   </div>
                 </div>
               </div>
@@ -578,23 +604,23 @@ export default function HealthPassport({
             {/* allergies */}
             <div className="flex gap-2.5">
               <div className="flex-1 rounded-2xl border border-black/5 bg-brand-bg/50 px-3.5 py-3">
-                <div className="text-xs text-brand-muted">แพ้อาหาร</div>
+                <div className="text-xs text-brand-muted">{t('health.foodAllergy')}</div>
                 <div
                   className={`mt-0.5 text-[13px] font-medium ${
                     dog.food_allergies ? 'text-[#c0392b]' : 'text-brand-cream'
                   }`}
                 >
-                  {dog.food_allergies || 'ไม่มี / ยังไม่ระบุ'}
+                  {dog.food_allergies || t('health.none')}
                 </div>
               </div>
               <div className="flex-1 rounded-2xl border border-black/5 bg-brand-bg/50 px-3.5 py-3">
-                <div className="text-xs text-brand-muted">แพ้ยา</div>
+                <div className="text-xs text-brand-muted">{t('health.drugAllergy')}</div>
                 <div
                   className={`mt-0.5 text-[13px] font-medium ${
                     dog.drug_allergies ? 'text-[#c0392b]' : 'text-brand-cream'
                   }`}
                 >
-                  {dog.drug_allergies || 'ไม่มี / ยังไม่ระบุ'}
+                  {dog.drug_allergies || t('health.none')}
                 </div>
               </div>
             </div>
@@ -604,7 +630,7 @@ export default function HealthPassport({
           {vaccineGroups.length > 0 && (
             <details className="mt-2.5">
               <summary className="cursor-pointer text-sm text-brand-goldText">
-                ดูวัคซีนทั้งหมด ({vaccinations.length})
+                {t('health.vacc.viewAll')} ({vaccinations.length})
               </summary>
               <div className="mt-2 space-y-2">
                 {vaccineGroups.map((g) => (
@@ -621,7 +647,7 @@ export default function HealthPassport({
 
           <details className="mt-2.5">
             <summary className="cursor-pointer text-sm text-brand-goldText">
-              + เพิ่มวัคซีน
+              {t('health.vacc.add')}
             </summary>
             <ResetForm action={addVaccination} className="mt-3 space-y-2">
               <input type="hidden" name="dogId" value={dog.id} />
@@ -629,23 +655,23 @@ export default function HealthPassport({
                 name="name"
                 required
                 className="input"
-                placeholder="เช่น วัคซีนรวม 5 โรค"
+                placeholder={t('health.vacc.name.phExample')}
                 list="vaccine-types"
               />
               <BrandField />
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="label">วันที่ฉีด</label>
+                  <label className="label">{t('health.vacc.givenOn')}</label>
                   <input type="date" name="given_on" className="input" />
                 </div>
                 <div>
-                  <label className="label">เข็มถัดไป</label>
+                  <label className="label">{t('health.vacc.nextDue')}</label>
                   <input type="date" name="next_due_on" className="input" />
                 </div>
               </div>
-              <input name="clinic" className="input" placeholder="โรงพยาบาลสัตว์ (ไม่บังคับ)" />
+              <input name="clinic" className="input" placeholder={t('health.vacc.clinic.ph')} />
               <ReactionFields />
-              <SubmitButton>เพิ่ม</SubmitButton>
+              <SubmitButton>{t('health.add')}</SubmitButton>
             </ResetForm>
           </details>
 
@@ -666,38 +692,38 @@ export default function HealthPassport({
         <ResetForm action={logWeight} className="flex items-end gap-2">
           <input type="hidden" name="dogId" value={dog.id} />
           <div className="flex-1">
-            <label className="label">บันทึกน้ำหนักวันนี้ (กก.)</label>
+            <label className="label">{t('health.logWeightToday')}</label>
             <input
               name="weight_kg"
               type="number"
               step="0.1"
               min="0"
               className="input"
-              placeholder="เช่น 12.4"
+              placeholder={t('health.weight.ph')}
             />
           </div>
-          <SubmitButton pendingText="…">บันทึก</SubmitButton>
+          <SubmitButton pendingText="…">{t('health.save')}</SubmitButton>
         </ResetForm>
 
         {/* ── full edit form ────────────────────────────────── */}
         <details>
           <summary className="cursor-pointer text-sm text-brand-goldText">
-            แก้ไขข้อมูลสุขภาพทั้งหมด
+            {t('health.editAll')}
           </summary>
           <form action={saveDogHealth} className="mt-3 space-y-3">
             <input type="hidden" name="dogId" value={dog.id} />
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">เพศ</label>
+                <label className="label">{t('health.sex')}</label>
                 <select name="sex" defaultValue={dog.sex ?? ''} className="input">
-                  <option value="">— ไม่ระบุ —</option>
-                  <option value="male">ผู้</option>
-                  <option value="female">เมีย</option>
+                  <option value="">{t('health.unset')}</option>
+                  <option value="male">{t('health.sexOpt.male')}</option>
+                  <option value="female">{t('health.sexOpt.female')}</option>
                 </select>
               </div>
               <div>
-                <label className="label">วันเกิด</label>
+                <label className="label">{t('health.birthdate')}</label>
                 <input
                   type="date"
                   name="birthdate"
@@ -709,28 +735,28 @@ export default function HealthPassport({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">ทำหมัน</label>
+                <label className="label">{t('health.neutered')}</label>
                 <select
                   name="neutered"
                   defaultValue={dog.neutered == null ? '' : dog.neutered ? 'yes' : 'no'}
                   className="input"
                 >
-                  <option value="">— ไม่ระบุ —</option>
-                  <option value="yes">ทำหมันแล้ว</option>
-                  <option value="no">ยังไม่ทำหมัน</option>
+                  <option value="">{t('health.unset')}</option>
+                  <option value="yes">{t('health.neutered.yes')}</option>
+                  <option value="no">{t('health.neutered.no')}</option>
                 </select>
               </div>
               <div>
-                <label className="label">ระดับกิจกรรม</label>
+                <label className="label">{t('health.activity')}</label>
                 <select
                   name="activity_level"
                   defaultValue={dog.activity_level ?? ''}
                   className="input"
                 >
-                  <option value="">— ปกติ —</option>
+                  <option value="">{t('health.activity.default')}</option>
                   {ACTIVITY_OPTIONS.map((a) => (
                     <option key={a} value={a}>
-                      {ACTIVITY_LABEL_TH[a]}
+                      {t(ACTIVITY_LABEL_KEY[a])}
                     </option>
                   ))}
                 </select>
@@ -739,7 +765,7 @@ export default function HealthPassport({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">น้ำหนัก (กก.)</label>
+                <label className="label">{t('health.weightKg')}</label>
                 <input
                   name="weight_kg"
                   type="number"
@@ -750,7 +776,7 @@ export default function HealthPassport({
                 />
               </div>
               <div>
-                <label className="label">ส่วนสูง (ซม.)</label>
+                <label className="label">{t('health.heightCm')}</label>
                 <input
                   name="height_cm"
                   type="number"
@@ -764,7 +790,7 @@ export default function HealthPassport({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">น้ำหนักเป้าหมาย (กก.)</label>
+                <label className="label">{t('health.targetWeight')}</label>
                 <input
                   name="target_weight_kg"
                   type="number"
@@ -772,28 +798,28 @@ export default function HealthPassport({
                   min="0"
                   defaultValue={dog.target_weight_kg ?? ''}
                   className="input"
-                  placeholder="เช่น 7"
+                  placeholder={t('health.targetWeight.ph')}
                 />
               </div>
               <div>
-                <label className="label">BCS · ความสมบูรณ์ (1–9)</label>
+                <label className="label">{t('health.bcs')}</label>
                 <select name="bcs" defaultValue={dog.bcs ?? ''} className="input">
-                  <option value="">— ไม่ระบุ —</option>
-                  <option value="1">1 · ผอมมาก</option>
+                  <option value="">{t('health.unset')}</option>
+                  <option value="1">{t('health.bcs.1')}</option>
                   <option value="2">2</option>
-                  <option value="3">3 · ผอม</option>
+                  <option value="3">{t('health.bcs.3')}</option>
                   <option value="4">4</option>
-                  <option value="5">5 · สมส่วน (พอดี)</option>
+                  <option value="5">{t('health.bcs.5')}</option>
                   <option value="6">6</option>
-                  <option value="7">7 · ท้วม</option>
+                  <option value="7">{t('health.bcs.7')}</option>
                   <option value="8">8</option>
-                  <option value="9">9 · อ้วนมาก</option>
+                  <option value="9">{t('health.bcs.9')}</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="label">ขนาดตัว (ซม.) — รอบอก / รอบคอ / รอบปาก</label>
+              <label className="label">{t('health.measures.label')}</label>
               <div className="grid grid-cols-3 gap-2">
                 <input
                   name="chest_cm"
@@ -802,7 +828,7 @@ export default function HealthPassport({
                   min="0"
                   defaultValue={dog.chest_cm ?? ''}
                   className="input"
-                  placeholder="รอบอก"
+                  placeholder={t('health.chest')}
                 />
                 <input
                   name="neck_cm"
@@ -811,7 +837,7 @@ export default function HealthPassport({
                   min="0"
                   defaultValue={dog.neck_cm ?? ''}
                   className="input"
-                  placeholder="รอบคอ"
+                  placeholder={t('health.neck')}
                 />
                 <input
                   name="muzzle_cm"
@@ -820,23 +846,23 @@ export default function HealthPassport({
                   min="0"
                   defaultValue={dog.muzzle_cm ?? ''}
                   className="input"
-                  placeholder="รอบปาก"
+                  placeholder={t('health.muzzle')}
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">แพ้อาหาร</label>
+                <label className="label">{t('health.foodAllergy')}</label>
                 <input
                   name="food_allergies"
                   defaultValue={dog.food_allergies ?? ''}
                   className="input"
-                  placeholder="เช่น ไก่, ข้าวสาลี"
+                  placeholder={t('health.foodAllergy.ph')}
                 />
               </div>
               <div>
-                <label className="label">แพ้ยา</label>
+                <label className="label">{t('health.drugAllergy')}</label>
                 <input
                   name="drug_allergies"
                   defaultValue={dog.drug_allergies ?? ''}
@@ -847,7 +873,7 @@ export default function HealthPassport({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">เลขไมโครชิป (ไม่บังคับ)</label>
+                <label className="label">{t('health.microchipNo')}</label>
                 <input
                   name="microchip_no"
                   defaultValue={dog.microchip_no ?? ''}
@@ -856,7 +882,7 @@ export default function HealthPassport({
                 />
               </div>
               <div>
-                <label className="label">ทะเบียน กทม. (ไม่บังคับ)</label>
+                <label className="label">{t('health.bmaReg')}</label>
                 <input
                   name="bma_reg_no"
                   defaultValue={dog.bma_reg_no ?? ''}
@@ -865,7 +891,7 @@ export default function HealthPassport({
               </div>
             </div>
 
-            <SubmitButton pendingText="กำลังบันทึก…">บันทึกข้อมูลสุขภาพ</SubmitButton>
+            <SubmitButton pendingText={t('health.saving')}>{t('health.saveHealth')}</SubmitButton>
           </form>
         </details>
       </div>

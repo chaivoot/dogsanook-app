@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { WeightLog } from '@/lib/types';
+import { getT } from '@/lib/i18n-server';
 
 // A gentle up-trending sample so the graph always looks alive — the visual
 // is the selling point, so customers see it first, then get nudged to fill in
@@ -14,6 +15,7 @@ export default function WeightChart({
   logs: WeightLog[];
   dogId?: string;
 }) {
+  const t = getT();
   const isSample = logs.length === 0;
   const weights = isSample ? SAMPLE : logs.map((l) => Number(l.weight_kg));
 
@@ -49,7 +51,7 @@ export default function WeightChart({
         viewBox={`0 0 ${W} ${H}`}
         className={`block w-full ${isSample ? 'opacity-40' : ''}`}
         role="img"
-        aria-label="กราฟน้ำหนัก"
+        aria-label={t('health.weightChart.aria')}
       >
         <defs>
           <linearGradient id="wcfill" x1="0" y1="0" x2="0" y2="1">
@@ -95,24 +97,24 @@ export default function WeightChart({
       {isSample ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
           <span className="rounded-full bg-brand-bg/80 px-2.5 py-0.5 text-[10px] text-brand-muted">
-            ตัวอย่าง
+            {t('health.sample')}
           </span>
           <p className="max-w-[220px] text-xs text-brand-cream">
-            บันทึกน้ำหนักของน้อง แล้วกราฟจริงจะขึ้นตรงนี้
+            {t('health.weightChart.empty')}
           </p>
           {dogId && (
             <Link
               href={`/dashboard?tab=health&dog=${dogId}`}
               className="rounded-full bg-brand-gold px-4 py-1.5 text-xs font-semibold text-brand-ink"
             >
-              + บันทึกน้ำหนัก
+              {t('health.weightChart.logCta')}
             </Link>
           )}
         </div>
       ) : (
         <div className="mt-1 flex justify-between text-[11px] text-brand-muted">
-          <span>ต่ำสุด {min} กก.</span>
-          <span>สูงสุด {max} กก.</span>
+          <span>{t('health.weightChart.min')} {min} {t('health.kg')}</span>
+          <span>{t('health.weightChart.max')} {max} {t('health.kg')}</span>
         </div>
       )}
     </div>

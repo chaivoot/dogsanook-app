@@ -4,15 +4,31 @@ import {
   dailyEnergy,
   activityFactor,
   bcsStatus,
-  ageLabelTh,
+  ageYearsMonths,
 } from '@/lib/der';
 import { intakeKcal, feedingStatus } from '@/lib/food';
 import SubmitButton from '@/components/SubmitButton';
 import { saveCurrentFood } from '@/app/dashboard/actions';
+import { getT } from '@/lib/i18n-server';
 import RingStat from './RingStat';
 import FoodRecommendation from './FoodRecommendation';
 
-const SEX_TH: Record<string, string> = { male: 'เพศผู้', female: 'เพศเมีย' };
+const SEX_KEY: Record<string, string> = {
+  male: 'health.sexFull.male',
+  female: 'health.sexFull.female',
+};
+
+/** Compose an age label from whole years/months with translated unit words. */
+function ageText(
+  p: { years: number; months: number } | null,
+  t: (key: string) => string,
+): string | null {
+  if (!p) return null;
+  const { years, months } = p;
+  if (years === 0) return `${months} ${t('nutri.age.months')}`;
+  if (months === 0) return `${years} ${t('nutri.age.years')}`;
+  return `${years} ${t('nutri.age.years')} ${months} ${t('nutri.age.months')}`;
+}
 
 function SummaryCell({
   label,
@@ -39,6 +55,7 @@ function SummaryCell({
 
 /** The "โภชนาการ" tab — RER / DER / BCS / weight rings, then food advice. */
 export default function NutritionDashboard({ dog }: { dog: Dog }) {
+  const t = getT();
   const rer = restingEnergy(dog.weight_kg);
   const der = dailyEnergy(dog.weight_kg, {
     activity: dog.activity_level,
@@ -49,7 +66,7 @@ export default function NutritionDashboard({ dog }: { dog: Dog }) {
     neutered: dog.neutered,
   });
   const bcs = bcsStatus(dog.bcs);
-  const age = ageLabelTh(dog.birthdate);
+  const age = ageText(ageYearsMonths(dog.birthdate), t);
 
   const hasWeight = dog.weight_kg != null;
 
@@ -64,18 +81,20 @@ export default function NutritionDashboard({ dog }: { dog: Dog }) {
         ? 1
         : 0;
   let weightColor = '#006b73'; // no target → neutral teal, no implied verdict
-  let weightFooter = target ? `เป้า ${target} กก.` : 'ตั้งเป้าได้ในแท็บน้องหมา';
+  let weightFooter = target
+    ? `${t('nutri.goal')} ${target} ${t('nutri.kg')}`
+    : t('nutri.setGoalHint');
   if (w != null && target) {
-    const t = Number(target);
-    if (w > t * 1.05) {
+    const tgt = Number(target);
+    if (w > tgt * 1.05) {
       weightColor = '#e0894a'; // over target → amber warning
-      weightFooter = `เกินเป้า ${(w - t).toFixed(1)} กก. (เป้า ${target})`;
-    } else if (w < t * 0.95) {
+      weightFooter = `${t('nutri.overGoal')} ${(w - tgt).toFixed(1)} ${t('nutri.kg')} (${t('nutri.goal')} ${target})`;
+    } else if (w < tgt * 0.95) {
       weightColor = '#3b82f6'; // under target → blue
-      weightFooter = `ต่ำกว่าเป้า ${(t - w).toFixed(1)} กก. (เป้า ${target})`;
+      weightFooter = `${t('nutri.underGoal')} ${(tgt - w).toFixed(1)} ${t('nutri.kg')} (${t('nutri.goal')} ${target})`;
     } else {
       weightColor = '#5f9a34'; // on target → green
-      weightFooter = `ตรงเป้า ${target} กก.`;
+      weightFooter = `${t('nutri.onGoal')} ${target} ${t('nutri.kg')}`;
     }
   }
 
@@ -102,27 +121,30 @@ export default function NutritionDashboard({ dog }: { dog: Dog }) {
         <div className="min-w-0">
           <h1 className="truncate text-xl font-bold text-brand-cream">{dog.name}</h1>
           <p className="truncate text-xs text-brand-muted">
-            {dog.breed || 'ไม่ระบุพันธุ์'}
+            {dog.breed || t('health.breed.unset')}
             {age ? ` · ${age}` : ''}
-            {dog.sex ? ` · ${SEX_TH[dog.sex]}` : ''}
-            {dog.neutered === true ? ' · ทำหมัน' : ''}
+            {dog.sex && SEX_KEY[dog.sex] ? ` · ${t(SEX_KEY[dog.sex])}` : ''}
+            {dog.neutered === true ? ` · ${t('nutri.neutered')}` : ''}
           </p>
         </div>
       </div>
 
       {!hasWeight && (
         <p className="rounded-card border border-brand-gold/25 bg-brand-gold/10 px-4 py-3 text-sm text-brand-cream">
-          ใส่น้ำหนักน้องในแท็บ “น้องหมา” เพื่อคำนวณพลังงานและปริมาณอาหาร
+          {t('nutri.noWeight')}
         </p>
       )}
 
       {/* summary row */}
       <div className="flex gap-3">
-        <SummaryCell label="น้ำหนัก" value={hasWeight ? `${dog.weight_kg} กก.` : '– กก.'} />
+        <SummaryCell
+          label={t('nutri.weight')}
+          value={hasWeight ? `${dog.weight_kg} ${t('nutri.kg')}` : `– ${t('nutri.kg')}`}
+        />
         <SummaryCell label="BCS" value={dog.bcs != null ? `${dog.bcs}/9` : '–'} />
         <SummaryCell
-          label="สถานะ"
-          value={bcs?.label ?? '—'}
+          label={t('nutri.status')}
+          value={bcs ? t(bcs.label) : '—'}
           tone={bcs?.tone === 'ideal' ? 'green' : undefined}
         />
       </div>
@@ -131,35 +153,35 @@ export default function NutritionDashboard({ dog }: { dog: Dog }) {
       <div className="grid grid-cols-2 gap-3">
         <RingStat
           title="RER"
-          subtitle="แคลอรีขณะพัก/วัน"
+          subtitle={t('nutri.rer.sub')}
           center={rer != null ? String(Math.round(rer)) : '–'}
-          unit="kcal/วัน"
-          footer="พลังงานพื้นฐาน"
+          unit={t('nutri.kcalPerDay')}
+          footer={t('nutri.rer.footer')}
           fraction={rer != null && der != null ? rer / der : 0}
           color="#006b73"
         />
         <RingStat
           title="DER"
-          subtitle="แคลอรีต่อวัน"
+          subtitle={t('nutri.der.sub')}
           center={der != null ? String(der) : '–'}
-          unit="kcal/วัน"
+          unit={t('nutri.kcalPerDay')}
           footer={`${factor}× RER`}
           fraction={Math.min(1, factor / 3)}
           color="#e6b800"
         />
         <RingStat
           title="BCS"
-          subtitle="ความสมบูรณ์ร่างกาย"
+          subtitle={t('nutri.bcs.sub')}
           center={dog.bcs != null ? String(dog.bcs) : '–'}
           unit="/9"
-          footer={bcs?.label ?? 'ยังไม่ประเมิน'}
+          footer={bcs ? t(bcs.label) : t('nutri.notAssessed')}
           fraction={dog.bcs != null ? dog.bcs / 9 : 0}
           color={bcsTone}
         />
         <RingStat
-          title="น้ำหนัก"
+          title={t('nutri.weight')}
           center={hasWeight ? String(dog.weight_kg) : '–'}
-          unit="กก."
+          unit={t('nutri.kg')}
           footer={weightFooter}
           fraction={weightFrac}
           color={weightColor}
@@ -182,6 +204,7 @@ function CurrentFoodCard({
   rer: number | null;
   der: number | null;
 }) {
+  const t = getT();
   const foodIntake = intakeKcal(dog.current_food_grams, dog.current_food_kcal_per_100g);
   const treat = dog.treat_kcal != null ? Number(dog.treat_kcal) : null;
   const total =
@@ -206,7 +229,7 @@ function CurrentFoodCard({
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a6a00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 2v7c0 1.1.9 2 2 2h0a2 2 0 0 0 2-2V2M5 2v20M15 2c-1.5 1-2 3-2 6s.5 5 2 6v8" />
         </svg>
-        <span className="text-[15px] font-semibold text-brand-cream">อาหารปัจจุบัน</span>
+        <span className="text-[15px] font-semibold text-brand-cream">{t('nutri.currentFood')}</span>
       </div>
 
       {hasFood ? (
@@ -214,13 +237,13 @@ function CurrentFoodCard({
           {(dog.current_food != null || dog.current_food_grams != null) && (
             <div className="rounded-2xl border border-black/5 bg-brand-bg/50 px-4 py-3">
               <div className="text-sm font-medium text-brand-cream">
-                {dog.current_food || 'อาหารมื้อหลัก'}
+                {dog.current_food || t('nutri.mainMeal')}
               </div>
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-muted">
-                {dog.current_food_grams != null && <span>{dog.current_food_grams} ก./วัน</span>}
-                {dog.current_food_meals != null && <span>{dog.current_food_meals} มื้อ/วัน</span>}
+                {dog.current_food_grams != null && <span>{dog.current_food_grams} {t('nutri.gramsPerDay')}</span>}
+                {dog.current_food_meals != null && <span>{dog.current_food_meals} {t('nutri.mealsPerDay')}</span>}
                 {dog.current_food_kcal_per_100g != null && (
-                  <span>{dog.current_food_kcal_per_100g} kcal/100ก.</span>
+                  <span>{dog.current_food_kcal_per_100g} {t('nutri.kcalPer100g')}</span>
                 )}
                 {foodIntake != null && (
                   <span className="text-brand-cream">≈ {foodIntake} kcal</span>
@@ -233,7 +256,7 @@ function CurrentFoodCard({
             <div className="rounded-2xl border border-black/5 bg-brand-bg/50 px-4 py-3">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm font-medium text-brand-cream">
-                  ขนมฝึก {dog.treat_note ? `· ${dog.treat_note}` : ''}
+                  {t('nutri.treats')} {dog.treat_note ? `· ${dog.treat_note}` : ''}
                 </span>
                 <span className="text-xs text-brand-cream">≈ {treat} kcal</span>
               </div>
@@ -243,8 +266,8 @@ function CurrentFoodCard({
                     treatOverLimit ? 'text-[#c0392b]' : 'text-brand-muted'
                   }`}
                 >
-                  {treatPct}% ของพลังงานต่อวัน
-                  {treatOverLimit ? ' · เกิน 10% ที่แนะนำ ควรลดขนม' : ' · อยู่ในเกณฑ์ ≤10%'}
+                  {treatPct}% {t('nutri.ofDailyEnergy')}
+                  {treatOverLimit ? t('nutri.treatOver') : t('nutri.treatOk')}
                 </div>
               )}
             </div>
@@ -253,8 +276,8 @@ function CurrentFoodCard({
           {total != null && der != null && status ? (
             <div className="rounded-2xl border border-black/5 bg-brand-bg/50 px-4 py-3">
               <div className="flex items-baseline justify-between text-sm">
-                <span className="text-brand-muted">ได้รับจริงรวม (อาหาร+ขนม)</span>
-                <span className="font-semibold text-brand-cream">≈ {total} kcal/วัน</span>
+                <span className="text-brand-muted">{t('nutri.totalIntake')}</span>
+                <span className="font-semibold text-brand-cream">≈ {total} {t('nutri.kcalPerDay')}</span>
               </div>
               {/* track spans 0–140% of DER; the RER–DER band is the green zone */}
               <div className="relative mt-2 h-2 rounded-full bg-[#e2ddd1]">
@@ -291,44 +314,44 @@ function CurrentFoodCard({
                 />
               </div>
               <div className={`mt-2 text-xs font-medium ${toneCls}`}>
-                {status.label} · {status.pct}% ของ DER
+                {t(status.label)} · {status.pct}% {t('nutri.ofDer')}
               </div>
               {rer != null && (
                 <div className="mt-1 text-[11px] text-brand-muted">
-                  ช่วงเหมาะสม {rer}–{der} kcal/วัน (RER–DER)
+                  {t('nutri.idealRange')} {rer}–{der} {t('nutri.kcalPerDay')} (RER–DER)
                 </div>
               )}
             </div>
           ) : (
             <p className="text-xs text-brand-muted">
-              ใส่ปริมาณอาหาร (กรัม/วัน + kcal/100ก.) และ/หรือขนมฝึก เพื่อเทียบกับ DER
+              {t('nutri.enterFoodHint')}
             </p>
           )}
         </div>
       ) : (
         <p className="text-sm text-brand-muted">
-          ยังไม่ได้บันทึกอาหารที่น้องกินอยู่ — เพิ่มด้านล่างเพื่อเทียบกับ DER
+          {t('nutri.noFood')}
         </p>
       )}
 
       <details className="mt-3">
         <summary className="cursor-pointer text-sm text-brand-goldText">
-          {hasFood ? 'แก้ไขอาหารปัจจุบัน' : '+ บันทึกอาหารปัจจุบัน'}
+          {hasFood ? t('nutri.editFood') : t('nutri.addFood')}
         </summary>
         <form action={saveCurrentFood} className="mt-3 space-y-3">
           <input type="hidden" name="dogId" value={dog.id} />
           <div>
-            <label className="label">ยี่ห้อ / ชื่ออาหาร</label>
+            <label className="label">{t('nutri.foodName')}</label>
             <input
               name="current_food"
               defaultValue={dog.current_food ?? ''}
               className="input"
-              placeholder="เช่น Royal Canin Medium Adult"
+              placeholder={t('nutri.foodName.ph')}
             />
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="label">กรัม/วัน</label>
+              <label className="label">{t('nutri.gramsLabel')}</label>
               <input
                 name="current_food_grams"
                 type="number"
@@ -339,7 +362,7 @@ function CurrentFoodCard({
               />
             </div>
             <div>
-              <label className="label">มื้อ/วัน</label>
+              <label className="label">{t('nutri.mealsPerDay')}</label>
               <input
                 name="current_food_meals"
                 type="number"
@@ -350,7 +373,7 @@ function CurrentFoodCard({
               />
             </div>
             <div>
-              <label className="label">kcal/100ก.</label>
+              <label className="label">{t('nutri.kcalPer100g')}</label>
               <input
                 name="current_food_kcal_per_100g"
                 type="number"
@@ -358,28 +381,28 @@ function CurrentFoodCard({
                 min="0"
                 defaultValue={dog.current_food_kcal_per_100g ?? ''}
                 className="input"
-                placeholder="เช่น 380"
+                placeholder={t('nutri.kcal100.ph')}
               />
             </div>
           </div>
           <p className="text-[11px] text-brand-muted">
-            kcal/100ก. ดูได้จากถุงอาหาร (Metabolizable Energy) — ใส่เพื่อเทียบกับ DER
+            {t('nutri.kcalHint')}
           </p>
 
           <div className="border-t border-black/10 pt-3">
-            <div className="mb-1 text-sm font-medium text-brand-cream">ขนมฝึก (ต่อวัน)</div>
+            <div className="mb-1 text-sm font-medium text-brand-cream">{t('nutri.treatsPerDay')}</div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="label">ขนมอะไร</label>
+                <label className="label">{t('nutri.treatWhat')}</label>
                 <input
                   name="treat_note"
                   defaultValue={dog.treat_note ?? ''}
                   className="input"
-                  placeholder="เช่น ตับอบแห้ง, ไก่ฉีก"
+                  placeholder={t('nutri.treatWhat.ph')}
                 />
               </div>
               <div>
-                <label className="label">kcal/วัน (ประมาณ)</label>
+                <label className="label">{t('nutri.treatKcal')}</label>
                 <input
                   name="treat_kcal"
                   type="number"
@@ -387,16 +410,16 @@ function CurrentFoodCard({
                   min="0"
                   defaultValue={dog.treat_kcal ?? ''}
                   className="input"
-                  placeholder="เช่น 60"
+                  placeholder={t('nutri.treatKcal.ph')}
                 />
               </div>
             </div>
             <p className="mt-1 text-[11px] text-brand-muted">
-              ขนมช่วงฝึกก็มีแคลอรี — ควรไม่เกิน 10% ของพลังงานต่อวัน (DER)
+              {t('nutri.treatHint')}
             </p>
           </div>
 
-          <SubmitButton pendingText="กำลังบันทึก…">บันทึกอาหาร</SubmitButton>
+          <SubmitButton pendingText={t('nutri.saving')}>{t('nutri.saveFood')}</SubmitButton>
         </form>
       </details>
     </section>

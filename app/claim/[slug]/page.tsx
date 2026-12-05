@@ -5,6 +5,7 @@ import LineIcon from '@/components/LineIcon';
 import Markdown from '@/components/Markdown';
 import { getCurrentProfile } from '@/lib/auth';
 import { getCampaignBySlug, getMyClaim, countClaims } from '@/lib/data';
+import { getT } from '@/lib/i18n-server';
 import { claimVoucher } from './actions';
 
 // Always render the live campaign (never a cached copy).
@@ -20,6 +21,7 @@ export default async function ClaimPage({
   const campaign = await getCampaignBySlug(params.slug);
   if (!campaign) notFound();
 
+  const t = getT();
   const profile = await getCurrentProfile();
   const claim = profile ? await getMyClaim(campaign.id, profile.id) : null;
   const count = await countClaims(campaign.id);
@@ -35,7 +37,7 @@ export default async function ClaimPage({
         </h1>
         {campaign.partner && (
           <p className="mt-1 text-sm text-brand-goldText">
-            ร่วมกับ {campaign.partner}
+            {t('claim.partner')} {campaign.partner}
           </p>
         )}
       </div>
@@ -48,14 +50,14 @@ export default async function ClaimPage({
 
       <div className="mt-8">
         {!campaign.active ? (
-          <StateCard emoji="🙏" title="แคมเปญนี้ปิดรับแล้ว">
-            ขอบคุณที่สนใจ ติดตามกิจกรรมหน้าได้ทาง LINE หมาสนุก
+          <StateCard emoji="🙏" title={t('claim.closed.title')}>
+            {t('claim.closed.body')}
           </StateCard>
         ) : claim ? (
           <ClaimSuccess code={claim.code} />
         ) : isFull ? (
-          <StateCard emoji="🎫" title="สิทธิ์เต็มแล้ว">
-            แคมเปญนี้มีผู้รับสิทธิ์ครบแล้ว ติดตามรอบหน้าได้ทาง LINE หมาสนุก
+          <StateCard emoji="🎫" title={t('claim.full.title')}>
+            {t('claim.full.body')}
           </StateCard>
         ) : !profile ? (
           <LoginGate slug={campaign.slug} />
@@ -65,7 +67,7 @@ export default async function ClaimPage({
       </div>
 
       <footer className="mt-auto pt-10 text-center text-xs text-brand-muted/60">
-        หมาสนุก · ฝึกหมาสไตล์เล่นไปฝึกไป ไม่ดุ ไม่บังคับ
+        {t('landing.footer')}
       </footer>
     </main>
   );
@@ -90,88 +92,91 @@ function StateCard({
 }
 
 function LoginGate({ slug }: { slug: string }) {
+  const t = getT();
   return (
     <div className="dark-card text-center">
       <p className="text-brand-cream">
-        เข้าสู่ระบบด้วย LINE เพื่อรับสิทธิ์ทดลองเรียนฟรี
+        {t('claim.login.body')}
       </p>
       <p className="mt-1 text-xs text-brand-muted">
-        ใช้เวลาไม่ถึงนาที — หลังรับสิทธิ์ ครูจะติดต่อกลับเพื่อนัดวันเรียน
+        {t('claim.login.sub')}
       </p>
       <Link
         href={`/auth/line/login?next=/claim/${slug}`}
         className="btn-gold mt-5 w-full"
       >
         <LineIcon />
-        รับสิทธิ์ด้วย LINE
+        {t('claim.login.cta')}
       </Link>
     </div>
   );
 }
 
 function ClaimForm({ slug }: { slug: string }) {
+  const t = getT();
   return (
     <form action={claimVoucher} className="dark-card space-y-4">
       <input type="hidden" name="slug" value={slug} />
       <p className="text-sm text-brand-muted">
-        กรอกรายละเอียดน้องหมาเพื่อรับสิทธิ์ 🐶
+        {t('claim.form.intro')}
       </p>
       <div>
-        <label className="label">ชื่อน้อง *</label>
-        <input name="dogName" required className="input" placeholder="เช่น มอมแมม" />
+        <label className="label">{t('claim.form.name')}</label>
+        <input name="dogName" required className="input" placeholder={t('dog.name.ph')} />
       </div>
       <div>
-        <label className="label">พันธุ์</label>
-        <input name="breed" className="input" placeholder="เช่น Shetland Sheepdog" list="dog-breeds" />
+        <label className="label">{t('claim.form.breed')}</label>
+        <input name="breed" className="input" placeholder={t('dog.breed.ph')} list="dog-breeds" />
       </div>
       <div>
-        <label className="label">เบอร์โทร</label>
+        <label className="label">{t('claim.form.phone')}</label>
         <input
           name="phone"
           inputMode="tel"
           className="input"
-          placeholder="เบอร์โทรที่ครูติดต่อกลับได้"
+          placeholder={t('claim.form.phone.ph')}
         />
         <p className="mt-1 text-xs text-brand-muted">
-          เราได้ชื่อ LINE ของคุณจากการเข้าสู่ระบบแล้ว · ขอเบอร์ไว้ติดต่อกลับ
+          {t('claim.form.phone.hint')}
         </p>
       </div>
       <div>
         <label className="label">
-          อะไรที่คุณรักในตัวน้องที่สุด? 🥰 (ไม่บังคับ)
+          {t('claim.form.love')}
         </label>
         <textarea
           name="notes"
           rows={2}
           className="input"
-          placeholder="เช่น ตอนวิ่งมาหา · ยิ้มทักทายทุกเช้า · ขี้อ้อนสุด ๆ"
+          placeholder={t('claim.form.love.ph')}
         />
       </div>
       <button type="submit" className="btn-gold w-full">
-        ยืนยันรับสิทธิ์
+        {t('claim.form.submit')}
       </button>
     </form>
   );
 }
 
 function ClaimSuccess({ code }: { code: string }) {
+  const t = getT();
   return (
     <div className="dark-card text-center">
       <div className="text-5xl">🎉</div>
       <h2 className="mt-4 text-lg font-bold text-brand-cream">
-        รับสิทธิ์เรียบร้อย!
+        {t('claim.success.title')}
       </h2>
       <p className="mt-2 text-sm text-brand-muted">
-        แสดงรหัสนี้กับครูตอนมาเรียน · ครูจะติดต่อกลับเพื่อนัดวัน
+        {t('claim.success.body')}
       </p>
       <div className="mt-4 rounded-card border border-brand-gold/40 bg-brand-gold/10 px-4 py-4">
-        <p className="text-xs text-brand-muted">รหัสอ้างอิง</p>
+        <p className="text-xs text-brand-muted">{t('claim.success.ref')}</p>
         <p className="mt-1 text-2xl font-bold tracking-widest text-brand-goldText">
           {code}
         </p>
       </div>
       <p className="mt-4 text-xs text-brand-muted">
-        บัญชีของคุณกำลังรอครูอนุมัติ เมื่ออนุมัติแล้วจะเข้าดูความคืบหน้าของน้องได้
+        {t('claim.success.pending')}
       </p>
     </div>
   );

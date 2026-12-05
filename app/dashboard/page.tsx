@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Dog, DogInvite, Profile } from '@/lib/types';
 import { dogOwners } from '@/lib/types';
 import { requireProfile } from '@/lib/auth';
-import { getT } from '@/lib/i18n-server';
+import { getT, getLocale } from '@/lib/i18n-server';
 import {
   getDogsForOwner,
   getDogById,
@@ -181,13 +181,13 @@ async function TabContent({
         {!hasProgress && (
           <section className="rounded-card border border-brand-gold/25 bg-brand-gold/[.06] p-4 text-center">
             <p className="font-medium text-brand-cream">
-              ยังไม่เริ่มเรียนกับหมาสนุก? 🐕
+              {t('dash.consult.title')}
             </p>
             <p className="mt-1 text-sm text-brand-muted">
-              ระบบฝึก 10 เกม เล่นไปฝึกไป ไม่ดุ ไม่บังคับ — โทรปรึกษาการฝึกกับเราได้เลย
+              {t('dash.consult.sub')}
             </p>
             <div className="mt-4">
-              <ConsultButton label="โทรปรึกษาการฝึกน้องหมา" />
+              <ConsultButton label={t('dash.consult.label')} />
             </div>
           </section>
         )}
@@ -196,7 +196,7 @@ async function TabContent({
 
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-brand-goldText">
-            ระบบติดตามการเรียนสุนัข 10 เกม
+            {t('dash.trackHeading')}
           </h2>
           <Legend />
           <div className="mt-3 space-y-3">
@@ -214,7 +214,7 @@ async function TabContent({
 
         {otherPhotos.length > 0 && (
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-brand-cream">รูป/วิดีโออื่นๆ</h2>
+            <h2 className="text-lg font-bold text-brand-cream">{t('dash.otherMedia')}</h2>
             <PhotoGallery
               photos={otherPhotos}
               lessons={lessonList}
@@ -250,6 +250,7 @@ function ManageDog({
   const appUrl =
     process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://app.dogsanook.com';
   const t = getT();
+  const dateLocale = getLocale() === 'en' ? 'en-GB' : 'th-TH';
 
   return (
     <div className="space-y-6">
@@ -260,9 +261,9 @@ function ManageDog({
 
       {/* Referral — per user, not per dog */}
       <section className="dark-card">
-        <p className="text-sm font-semibold text-brand-cream">แนะนำเพื่อน · รับส่วนแบ่ง</p>
+        <p className="text-sm font-semibold text-brand-cream">{t('dash.ref.title')}</p>
         <p className="mt-1 text-xs text-brand-muted">
-          เพื่อนสมัครผ่านลิงก์ของคุณแล้วซื้อบริการ — คุณได้ส่วนแบ่งรายได้
+          {t('dash.ref.sub')}
         </p>
 
         {referralCode ? (
@@ -274,20 +275,20 @@ function ManageDog({
           </div>
         ) : (
           <form action={createReferralCode} className="mt-3">
-            <SubmitButton pendingText="กำลังสร้าง…">สร้างลิงก์แนะนำเพื่อน</SubmitButton>
+            <SubmitButton pendingText={t('misc.creating')}>{t('dash.ref.create')}</SubmitButton>
           </form>
         )}
 
         <details className="mt-3">
           <summary className="cursor-pointer text-sm text-brand-goldText">
-            อ่านเงื่อนไข
+            {t('dash.ref.terms')}
           </summary>
           <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-brand-muted">
-            <li>• ค่าเรียนฝึกหมา — ส่วนแบ่ง <span className="text-brand-cream">10%</span></li>
-            <li>• Pet Nutrition Coach — ส่วนแบ่ง <span className="text-brand-cream">7%</span></li>
-            <li>• เป็น flat rate ไม่มีขั้นบันได</li>
-            <li>• โอนส่วนแบ่งเมื่อ <span className="text-brand-cream">การซื้อขายเสร็จสมบูรณ์</span> (ชำระครบ ไม่มีการคืนเงิน)</li>
-            <li>• ทางหมาสนุกขอสงวนสิทธิ์ในการเปลี่ยนแปลงเงื่อนไข</li>
+            <li>• {t('dash.ref.t1')}<span className="text-brand-cream">10%</span></li>
+            <li>• {t('dash.ref.t2')}<span className="text-brand-cream">7%</span></li>
+            <li>• {t('dash.ref.t3')}</li>
+            <li>• {t('dash.ref.t4a')}<span className="text-brand-cream">{t('dash.ref.t4b')}</span>{t('dash.ref.t4c')}</li>
+            <li>• {t('dash.ref.t5')}</li>
           </ul>
         </details>
       </section>
@@ -296,7 +297,7 @@ function ManageDog({
       <section className="dark-card">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-brand-cream">
-            เจ้าของน้อง ({owners.length})
+            {t('dash.owners')} ({owners.length})
           </span>
         </div>
         <ul className="mt-3 space-y-2">
@@ -309,7 +310,7 @@ function ManageDog({
                 {(o.display_name ?? '?').slice(0, 1)}
               </span>
               <span className="text-sm text-brand-cream">
-                {o.display_name ?? 'ผู้ใช้'}
+                {o.display_name ?? t('dash.userFallback')}
               </span>
             </li>
           ))}
@@ -318,7 +319,7 @@ function ManageDog({
         {/* Co-owner invites (link / QR) */}
         <div className="mt-4 border-t border-black/10 pt-4">
           <p className="mb-2 text-sm font-medium text-brand-cream">
-            เชิญเจ้าของร่วม
+            {t('dash.inviteCo')}
           </p>
 
           {invites.length > 0 ? (
@@ -332,9 +333,9 @@ function ManageDog({
                   >
                     <p className="break-all text-xs text-brand-goldText">{link}</p>
                     <p className="mt-1 text-[11px] text-brand-muted">
-                      ใช้แล้ว {inv.used_count} ครั้ง
+                      {t('dash.inv.used')} {inv.used_count} {t('dash.inv.times')}
                       {inv.expires_at
-                        ? ` · หมดอายุ ${new Date(inv.expires_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}`
+                        ? ` · ${t('dash.inv.expires')} ${new Date(inv.expires_at).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: '2-digit' })}`
                         : ''}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
@@ -346,7 +347,7 @@ function ManageDog({
                           type="submit"
                           className="text-xs text-brand-muted hover:text-red-600"
                         >
-                          ยกเลิกลิงก์
+                          {t('dash.inv.revoke')}
                         </button>
                       </form>
                     </div>
@@ -356,13 +357,13 @@ function ManageDog({
             </div>
           ) : (
             <p className="text-xs text-brand-muted">
-              ยังไม่มีลิงก์เชิญ — สร้างเพื่อให้คนอื่นสแกน/กดเข้าร่วมเป็นเจ้าของร่วม
+              {t('dash.inv.none')}
             </p>
           )}
 
           <form action={createDogInvite} className="mt-3">
             <input type="hidden" name="dogId" value={dog.id} />
-            <SubmitButton pendingText="กำลังสร้าง…">+ สร้างลิงก์เชิญ (14 วัน)</SubmitButton>
+            <SubmitButton pendingText={t('misc.creating')}>{t('dash.inv.create')}</SubmitButton>
           </form>
         </div>
       </section>
@@ -377,27 +378,27 @@ function ManageDog({
         <form action={updateDog} className="space-y-3">
           <input type="hidden" name="dogId" value={dog.id} />
           <div>
-            <label className="label">ชื่อน้อง</label>
+            <label className="label">{t('dog.name')}</label>
             <input name="name" defaultValue={dog.name} required className="input" />
           </div>
           <div>
-            <label className="label">พันธุ์</label>
+            <label className="label">{t('dash.field.breed')}</label>
             <input name="breed" defaultValue={dog.breed ?? ''} className="input" list="dog-breeds" />
           </div>
           <div>
-            <label className="label">โน้ต</label>
+            <label className="label">{t('dash.field.notes')}</label>
             <textarea name="notes" defaultValue={dog.notes ?? ''} rows={2} className="input" />
           </div>
-          <SubmitButton>บันทึก</SubmitButton>
+          <SubmitButton>{t('dash.field.save')}</SubmitButton>
         </form>
 
         <div className="space-y-2">
-          <label className="label">รูปน้อง</label>
+          <label className="label">{t('dash.field.photo')}</label>
           <ProfilePhotoUploader dogId={dog.id} />
         </div>
 
         <div className="border-t border-black/10 pt-4">
-          <p className="mb-2 text-xs text-brand-muted">โซนอันตราย</p>
+          <p className="mb-2 text-xs text-brand-muted">{t('dash.dangerZone')}</p>
           <DeleteDogButton dogId={dog.id} dogName={dog.name} />
         </div>
       </section>
@@ -482,17 +483,17 @@ function Banner({
 
 function MediaConsentCard({ dog }: { dog: Dog }) {
   if (dog.media_consent) return null;
+  const t = getT();
   return (
     <section className="dark-card">
-      <p className="font-medium text-brand-cream">📸 อนุญาตให้ครูบันทึกภาพ/วิดีโอ</p>
+      <p className="font-medium text-brand-cream">{t('dash.mc.title')}</p>
       <p className="mt-1 leading-relaxed text-sm text-brand-muted">
-        ระหว่างฝึก ครูอยากถ่ายรูป/คลิปของ{dog.name}
-        เพื่อบันทึกความคืบหน้าและส่งให้คุณดู กดยินยอมเพื่อให้ครูถ่ายและแชร์ให้คุณได้
+        {t('dash.mc.body1')}{dog.name}{t('dash.mc.body2')}
       </p>
       <form action={setMediaConsent} className="mt-3">
         <input type="hidden" name="dogId" value={dog.id} />
         <input type="hidden" name="consent" value="true" />
-        <SubmitButton pendingText="กำลังบันทึก…">ยินยอม ✓</SubmitButton>
+        <SubmitButton pendingText={t('misc.saving')}>{t('dash.mc.allow')}</SubmitButton>
       </form>
     </section>
   );

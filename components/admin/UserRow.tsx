@@ -1,5 +1,6 @@
 import type { Profile } from '@/lib/types';
 import { setUserRole, setUserStatus } from '@/app/admin/actions';
+import { getT } from '@/lib/i18n-server';
 
 const statusStyle: Record<Profile['status'], string> = {
   pending: 'bg-brand-gold/15 text-brand-goldText',
@@ -7,10 +8,10 @@ const statusStyle: Record<Profile['status'], string> = {
   blocked: 'bg-red-500/15 text-red-600',
 };
 
-const statusLabel: Record<Profile['status'], string> = {
-  pending: 'รออนุมัติ',
-  allowed: 'อนุมัติแล้ว',
-  blocked: 'ระงับ',
+const statusLabelKey: Record<Profile['status'], string> = {
+  pending: 'admin.statusPending',
+  allowed: 'admin.statusAllowed',
+  blocked: 'admin.statusBlocked',
 };
 
 export default function UserRow({
@@ -20,22 +21,23 @@ export default function UserRow({
   profile: Profile;
   isSelf?: boolean;
 }) {
+  const t = getT();
   return (
     <div className="dark-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="truncate font-medium text-brand-cream">
-            {profile.display_name || 'ไม่มีชื่อ'}
+            {profile.display_name || t('admin.noName')}
           </span>
           {isSelf && (
             <span className="rounded-full bg-brand-teal/20 px-2 py-0.5 text-xs text-brand-teal">
-              คุณ
+              {t('admin.you')}
             </span>
           )}
           <span
             className={`rounded-full px-2 py-0.5 text-xs ${statusStyle[profile.status]}`}
           >
-            {statusLabel[profile.status]}
+            {t(statusLabelKey[profile.status])}
           </span>
         </div>
         {profile.line_user_id && (
@@ -48,7 +50,7 @@ export default function UserRow({
       {isSelf ? (
         // No destructive controls on your own account — can't block or demote
         // yourself and get locked out.
-        <span className="text-xs text-brand-muted">บัญชีของคุณ</span>
+        <span className="text-xs text-brand-muted">{t('admin.yourAccount')}</span>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           {/* Role select */}
@@ -59,12 +61,12 @@ export default function UserRow({
               defaultValue={profile.role}
               className="rounded-lg border border-black/10 bg-brand-bg px-2 py-1.5 text-sm text-brand-cream"
             >
-              <option value="owner">เจ้าของ</option>
-              <option value="teacher">ครู</option>
-              <option value="admin">แอดมิน</option>
+              <option value="owner">{t('admin.roleOwner')}</option>
+              <option value="teacher">{t('admin.roleTeacher')}</option>
+              <option value="admin">{t('admin.roleAdmin')}</option>
             </select>
             <button type="submit" className="btn-ghost">
-              ตั้งบทบาท
+              {t('admin.setRole')}
             </button>
           </form>
 
@@ -74,7 +76,7 @@ export default function UserRow({
               <input type="hidden" name="profileId" value={profile.id} />
               <input type="hidden" name="status" value="allowed" />
               <button type="submit" className="btn-ghost">
-                ปลดระงับ
+                {t('admin.unblock')}
               </button>
             </form>
           ) : (
@@ -85,7 +87,7 @@ export default function UserRow({
                 type="submit"
                 className="rounded-full border border-red-500/40 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-500/10"
               >
-                ระงับ
+                {t('admin.block')}
               </button>
             </form>
           )}

@@ -1,5 +1,8 @@
+import { getT } from '@/lib/i18n-server';
+
 /** Circular DER gauge. RER..DER maps roughly onto the arc for a sense of scale. */
 export default function DerRing({ der }: { der: number }) {
+  const t = getT();
   const r = 32;
   const circ = 2 * Math.PI * r;
   // Fill the arc proportionally within a 0–1500 kcal visual scale (capped).
@@ -32,7 +35,7 @@ export default function DerRing({ der }: { der: number }) {
         {der}
       </text>
       <text x="40" y="52" textAnchor="middle" fill="#9c9088" fontSize="9">
-        kcal/วัน
+        {t('health.kcalPerDay')}
       </text>
     </svg>
   );

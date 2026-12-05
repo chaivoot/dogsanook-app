@@ -1,4 +1,5 @@
 import type { LessonProgressView } from '@/lib/types';
+import { getT } from '@/lib/i18n-server';
 
 /** The "x / 10" headline + golden progress bar from the /mommam page. */
 export default function ProgressSummary({
@@ -6,6 +7,7 @@ export default function ProgressSummary({
 }: {
   lessons: LessonProgressView[];
 }) {
+  const t = getT();
   const total = lessons.length;
   const done = lessons.filter((l) => l.can_do).length;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -14,7 +16,7 @@ export default function ProgressSummary({
     <div className="dark-card">
       <div className="flex items-end justify-between">
         <span className="text-sm font-medium text-brand-muted">
-          ความคืบหน้าภาพรวม
+          {t('game.progress.overall')}
         </span>
         <span className="text-lg font-bold text-brand-goldText">
           {done} <span className="text-brand-muted">/ {total}</span>
@@ -27,7 +29,9 @@ export default function ProgressSummary({
         />
       </div>
       <p className="mt-2 text-xs text-brand-muted">
-        เกมที่น้องทำได้แล้ว {done} จาก {total} เกม
+        {t('game.progress.caption')
+          .replace('{done}', String(done))
+          .replace('{total}', String(total))}
       </p>
     </div>
   );

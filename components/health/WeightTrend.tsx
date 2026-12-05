@@ -1,4 +1,5 @@
 import type { WeightLog } from '@/lib/types';
+import { getT } from '@/lib/i18n-server';
 
 // Faint sample line so the weight card always shows a trend — filled in with
 // real data once the owner logs a couple of weigh-ins.
@@ -6,6 +7,7 @@ const SAMPLE = [11.7, 11.9, 11.8, 12.1, 12.2, 12.4];
 
 /** Area/line sparkline of weight over time. Pure inline SVG, no client JS. */
 export default function WeightTrend({ logs }: { logs: WeightLog[] }) {
+  const t = getT();
   const isSample = logs.length < 2;
 
   const W = 320;
@@ -34,7 +36,7 @@ export default function WeightTrend({ logs }: { logs: WeightLog[] }) {
       preserveAspectRatio="none"
       className={`mt-3 block h-24 w-full ${isSample ? 'opacity-30' : ''}`}
       role="img"
-      aria-label="กราฟน้ำหนัก"
+      aria-label={t('health.weightChart.aria')}
     >
       <defs>
         <linearGradient id="wtfill" x1="0" y1="0" x2="0" y2="1">

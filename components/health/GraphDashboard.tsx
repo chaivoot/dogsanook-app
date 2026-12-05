@@ -1,4 +1,5 @@
 import type { Dog, Vaccination, WeightLog } from '@/lib/types';
+import { getT } from '@/lib/i18n-server';
 import WeightChart from './WeightChart';
 
 function fmtDate(iso: string | null): string {
@@ -21,6 +22,7 @@ export default function GraphDashboard({
   weightLogs: WeightLog[];
   vaccinations?: Vaccination[];
 }) {
+  const t = getT();
   const first = weightLogs[0];
   const latest = weightLogs[weightLogs.length - 1];
   const change =
@@ -30,17 +32,17 @@ export default function GraphDashboard({
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-bold text-brand-goldText">บันทึกน้ำหนัก</h2>
+      <h2 className="text-lg font-bold text-brand-goldText">{t('health.graph.title')}</h2>
 
       <section className="rounded-card border border-black/5 bg-brand-bgSoft p-4">
         <div className="flex items-baseline justify-between">
           <div>
-            <div className="text-xs text-brand-muted">น้ำหนักล่าสุด</div>
+            <div className="text-xs text-brand-muted">{t('health.graph.latestWeight')}</div>
             <div className="mt-0.5 flex items-baseline gap-1">
               <span className="text-2xl font-bold text-brand-goldText">
                 {dog.weight_kg ?? '–'}
               </span>
-              <span className="text-sm text-brand-muted">กก.</span>
+              <span className="text-sm text-brand-muted">{t('health.kg')}</span>
             </div>
           </div>
           {change != null && change !== 0 && (
@@ -52,7 +54,7 @@ export default function GraphDashboard({
               }`}
             >
               {change > 0 ? '+' : ''}
-              {change.toFixed(1)} กก. จากครั้งแรก
+              {change.toFixed(1)} {t('health.kg')} {t('health.graph.sinceFirst')}
             </span>
           )}
         </div>
@@ -63,8 +65,8 @@ export default function GraphDashboard({
 
       {weightLogs.length > 0 && (
         <p className="text-center text-xs text-brand-muted">
-          ชั่งน้ำหนักแล้ว {weightLogs.length} ครั้ง
-          {first ? ` · เริ่มบันทึก ${fmtDate(first.measured_at)}` : ''}
+          {t('health.graph.weighedPre')}{weightLogs.length}{t('health.graph.weighedSuf')}
+          {first ? ` ${t('health.graph.started')} ${fmtDate(first.measured_at)}` : ''}
         </p>
       )}
     </div>

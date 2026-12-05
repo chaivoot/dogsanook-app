@@ -1,6 +1,7 @@
 'use client';
 
 import { deleteDog } from '@/app/dashboard/actions';
+import { useT } from '@/components/LangProvider';
 
 /** Delete-dog button with a native confirmation to prevent accidental loss. */
 export default function DeleteDogButton({
@@ -10,13 +11,14 @@ export default function DeleteDogButton({
   dogId: string;
   dogName: string;
 }) {
+  const t = useT();
   return (
     <form
       action={deleteDog}
       onSubmit={(e) => {
         if (
           !window.confirm(
-            `ลบน้อง "${dogName}" ออกจากระบบ?\nข้อมูลความคืบหน้า เช็คอิน และรูปทั้งหมดจะถูกลบด้วย และกู้คืนไม่ได้`,
+            `${t('misc.delDog.q1')}"${dogName}"${t('misc.delDog.q2')}\n${t('misc.delDog.q3')}`,
           )
         ) {
           e.preventDefault();
@@ -28,7 +30,7 @@ export default function DeleteDogButton({
         type="submit"
         className="rounded-full border border-red-500/40 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-500/10"
       >
-        ลบน้องตัวนี้
+        {t('misc.delDog.btn')}
       </button>
     </form>
   );

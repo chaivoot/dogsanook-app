@@ -6,15 +6,17 @@ import {
   deleteOwnerPhoto,
 } from '@/app/dashboard/actions';
 import MediaUploader from '@/components/MediaUploader';
+import { getT } from '@/lib/i18n-server';
 import { StatusRow } from './StatusPieces';
 
 function GuideLink({ to }: { to: string | number }) {
+  const t = getT();
   return (
     <Link
       href={`/games/${to}`}
       className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-brand-teal hover:underline"
     >
-      ดูคู่มือเกม →
+      {t('game.guide.viewGame')}
     </Link>
   );
 }
@@ -29,6 +31,7 @@ function MediaStrip({
   ownerId?: string;
   readOnly: boolean;
 }) {
+  const t = getT();
   if (photos.length === 0) return null;
   return (
     <div className="mt-3 grid grid-cols-3 gap-2">
@@ -49,7 +52,7 @@ function MediaStrip({
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={p.photo_url}
-                alt={p.caption ?? 'รูปการฝึก'}
+                alt={p.caption ?? t('game.photo.alt')}
                 className="aspect-square w-full object-cover"
               />
             )}
@@ -61,10 +64,10 @@ function MediaStrip({
                 <input type="hidden" name="photoId" value={p.id} />
                 <button
                   type="submit"
-                  aria-label="ลบ"
+                  aria-label={t('game.delete')}
                   className="rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white hover:bg-black/80"
                 >
-                  ลบ
+                  {t('game.delete')}
                 </button>
               </form>
             )}
@@ -91,6 +94,7 @@ export default function OwnerGameCard({
   ownerId?: string;
   readOnly?: boolean;
 }) {
+  const t = getT();
   const { lesson, taught, can_do, practiced_count, progress } = view;
   const locked = !progress && practiced_count === 0 && photos.length === 0;
   const num = String(lesson.id).padStart(2, '0');
@@ -104,7 +108,7 @@ export default function OwnerGameCard({
             {lesson.name_th}
           </h3>
         </div>
-        <p className="mt-2 text-xs text-brand-mutedInk">ยังไม่ถึง · รอเรียน</p>
+        <p className="mt-2 text-xs text-brand-mutedInk">{t('game.status.locked')}</p>
         <GuideLink to={lesson.slug ?? lesson.id} />
       </div>
     );
@@ -123,12 +127,12 @@ export default function OwnerGameCard({
       </div>
 
       <div className="mt-3 space-y-2">
-        <StatusRow label="สอนแล้ว" active={taught} tone="gold" />
-        <StatusRow label="น้องทำได้แล้ว" active={can_do} tone="gold" />
+        <StatusRow label={t('game.status.taught')} active={taught} tone="gold" />
+        <StatusRow label={t('game.status.canDo')} active={can_do} tone="gold" />
 
         <div className="flex items-center justify-between gap-2">
           <StatusRow
-            label={`เจ้าของฝึกเอง · ${practiced_count} ครั้ง`}
+            label={t('game.status.ownerPracticed').replace('{n}', String(practiced_count))}
             active={practiced_count > 0}
             tone="blue"
           />
@@ -140,7 +144,7 @@ export default function OwnerGameCard({
                   <input type="hidden" name="lessonId" value={lesson.id} />
                   <button
                     type="submit"
-                    aria-label="ลบเช็คอินล่าสุด"
+                    aria-label={t('game.checkin.undo.aria')}
                     className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-brand-mutedInk transition hover:bg-black/5"
                   >
                     −
@@ -154,7 +158,7 @@ export default function OwnerGameCard({
                   type="submit"
                   className="flex h-8 items-center gap-1 rounded-full bg-brand-blue px-3 text-sm font-semibold text-white transition hover:bg-brand-blueDark"
                 >
-                  + เช็คอิน
+                  {t('game.checkin.add')}
                 </button>
               </form>
             </div>
@@ -168,7 +172,7 @@ export default function OwnerGameCard({
       {!readOnly && (
         <details className="mt-3 border-t border-black/10 pt-3">
           <summary className="cursor-pointer text-sm font-medium text-brand-blue">
-            📷 เพิ่มรูป/วิดีโอการฝึกของฉัน
+            {t('game.addMedia')}
           </summary>
           <div className="mt-2">
             <MediaUploader dogId={dogId} lessonId={lesson.id} />

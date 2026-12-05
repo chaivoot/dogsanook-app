@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import QRCode from 'qrcode';
+import { useT } from '@/components/LangProvider';
 
 /** Generates a QR code for a URL in the browser, with a PNG download. */
 export default function QrButton({
@@ -13,6 +14,7 @@ export default function QrButton({
 }) {
   const [open, setOpen] = useState(false);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const t = useT();
 
   async function toggle() {
     if (!open && !dataUrl) {
@@ -33,7 +35,7 @@ export default function QrButton({
   return (
     <div>
       <button type="button" onClick={toggle} className="btn-ghost">
-        {open ? 'ซ่อน QR' : 'QR code'}
+        {open ? t('misc.qr.hide') : t('misc.qr.show')}
       </button>
 
       {open && dataUrl && (
@@ -45,7 +47,7 @@ export default function QrButton({
             download={`${filename}.png`}
             className="mt-3 block text-sm font-medium text-brand-goldDark"
           >
-            ดาวน์โหลด PNG
+            {t('misc.qr.download')}
           </a>
         </div>
       )}

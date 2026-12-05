@@ -24,13 +24,14 @@ const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
   puppy: 2.5, // < ~4 months ≈ 3.0; this is a mid estimate
 };
 
-export const ACTIVITY_LABEL_TH: Record<ActivityLevel, string> = {
-  weight_loss: 'กำลังลดน้ำหนัก',
-  senior: 'สูงวัย',
-  normal: 'ปกติ',
-  active: 'แอคทีฟ / ออกกำลังบ่อย',
-  working: 'ทำงานหนัก',
-  puppy: 'ลูกสุนัข (กำลังโต)',
+// Stable dict keys (translated at the render site) instead of raw Thai labels.
+export const ACTIVITY_LABEL_KEY: Record<ActivityLevel, string> = {
+  weight_loss: 'nutri.activity.weight_loss',
+  senior: 'nutri.activity.senior',
+  normal: 'nutri.activity.normal',
+  active: 'nutri.activity.active',
+  working: 'nutri.activity.working',
+  puppy: 'nutri.activity.puppy',
 };
 
 /** RER = 70 × weight^0.75. Returns kcal/day, or null for bad input. */
@@ -61,15 +62,15 @@ export function dailyEnergy(
   return Math.round(rer * activityFactor(opts));
 }
 
-/** Body Condition Score (1–9) → Thai label + tone for colouring. */
+/** Body Condition Score (1–9) → dict key for the label + tone for colouring. */
 export function bcsStatus(
   bcs: number | null | undefined,
 ): { label: string; tone: 'low' | 'ideal' | 'high' } | null {
   if (bcs == null || !Number.isFinite(bcs)) return null;
-  if (bcs <= 3) return { label: 'ผอมไป', tone: 'low' };
-  if (bcs <= 5) return { label: 'สมส่วน', tone: 'ideal' };
-  if (bcs <= 6) return { label: 'ท้วม', tone: 'high' };
-  return { label: 'อ้วนไป', tone: 'high' };
+  if (bcs <= 3) return { label: 'nutri.bcs.lean', tone: 'low' };
+  if (bcs <= 5) return { label: 'nutri.bcs.ideal', tone: 'ideal' };
+  if (bcs <= 6) return { label: 'nutri.bcs.chubby', tone: 'high' };
+  return { label: 'nutri.bcs.fat', tone: 'high' };
 }
 
 /** Age in whole months from a birthdate (ISO string or Date). */
@@ -85,13 +86,12 @@ export function ageInMonths(
   return Math.max(0, months);
 }
 
-/** Thai age label, e.g. "2 ปี 3 เดือน" / "8 เดือน". */
-export function ageLabelTh(birthdate: string | Date | null | undefined): string | null {
+/** Age split into whole years + months, e.g. { years: 2, months: 3 }. The
+ *  render site composes the label with translated unit words. */
+export function ageYearsMonths(
+  birthdate: string | Date | null | undefined,
+): { years: number; months: number } | null {
   const m = ageInMonths(birthdate);
   if (m == null) return null;
-  const years = Math.floor(m / 12);
-  const months = m % 12;
-  if (years === 0) return `${months} เดือน`;
-  if (months === 0) return `${years} ปี`;
-  return `${years} ปี ${months} เดือน`;
+  return { years: Math.floor(m / 12), months: m % 12 };
 }

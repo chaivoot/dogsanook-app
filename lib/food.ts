@@ -57,9 +57,9 @@ export function feedingStatus(
   if (intake == null || der == null || der <= 0) return null;
   const pct = Math.round((intake / der) * 100);
   if (rer != null && intake < rer)
-    return { label: 'น้อยเกินไป (ต่ำกว่า RER)', tone: 'under', pct };
-  if (intake > der) return { label: 'มากกว่าที่ควร (เกิน DER)', tone: 'over', pct };
-  return { label: 'อยู่ในช่วงเหมาะสม (RER–DER)', tone: 'ok', pct };
+    return { label: 'nutri.feed.under', tone: 'under', pct };
+  if (intake > der) return { label: 'nutri.feed.over', tone: 'over', pct };
+  return { label: 'nutri.feed.ok', tone: 'ok', pct };
 }
 
 export const DOGEVITY_URL = 'https://dogevityfood.com';

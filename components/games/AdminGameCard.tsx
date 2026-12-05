@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { LessonProgressView } from '@/lib/types';
 import { toggleTaught, toggleCanDo } from '@/app/admin/actions';
+import { getT } from '@/lib/i18n-server';
 
 /** Cream game card for the admin panel — toggles taught / can_do. */
 export default function AdminGameCard({
@@ -10,6 +11,7 @@ export default function AdminGameCard({
   dogId: string;
   view: LessonProgressView;
 }) {
+  const t = getT();
   const { lesson, taught, can_do, practiced_count } = view;
   const num = String(lesson.id).padStart(2, '0');
 
@@ -25,7 +27,7 @@ export default function AdminGameCard({
             href={`/games/${lesson.slug ?? lesson.id}`}
             className="text-sm font-medium text-brand-teal hover:underline"
           >
-            ดูคู่มือ →
+            {t('game.guide.view')}
           </Link>
         </div>
       </div>
@@ -36,17 +38,17 @@ export default function AdminGameCard({
           dogId={dogId}
           lessonId={lesson.id}
           active={taught}
-          label="สอนแล้ว"
+          label={t('game.status.taught')}
         />
         <ToggleButton
           action={toggleCanDo}
           dogId={dogId}
           lessonId={lesson.id}
           active={can_do}
-          label="น้องทำได้แล้ว"
+          label={t('game.status.canDo')}
         />
         <span className="inline-flex items-center rounded-full bg-brand-blue/10 px-3 py-1.5 text-sm text-brand-blue">
-          เจ้าของฝึกเอง · {practiced_count} ครั้ง
+          {t('game.status.ownerPracticed').replace('{n}', String(practiced_count))}
         </span>
       </div>
     </div>

@@ -11,6 +11,7 @@ import {
   getReferrals,
 } from '@/lib/data';
 import { dogOwners } from '@/lib/types';
+import { getT } from '@/lib/i18n-server';
 import AppHeader from '@/components/AppHeader';
 import SubmitButton from '@/components/SubmitButton';
 import ResetForm from '@/components/ResetForm';
@@ -43,6 +44,7 @@ export default async function AdminPage({
   const profile = await requireProfile();
   if (!isStaff(profile)) redirect('/dashboard');
 
+  const t = getT();
   const tab: Tab = searchParams.tab ?? 'users';
   const saved = searchParams.saved === '1';
   const [profiles, dogs, upcomingVaccines] = await Promise.all([
@@ -57,7 +59,7 @@ export default async function AdminPage({
       <AppHeader profile={profile} />
 
       <main className="mx-auto max-w-2xl px-5 py-6">
-        <h1 className="mb-4 text-2xl font-bold text-brand-cream">แอดมิน</h1>
+        <h1 className="mb-4 text-2xl font-bold text-brand-cream">{t('admin.title')}</h1>
 
         <AdminOverview
           dogCount={dogs.length}
@@ -67,23 +69,23 @@ export default async function AdminPage({
 
         {saved && (
           <p className="mb-4 rounded-xl border border-brand-green/25 bg-brand-green/10 px-4 py-2.5 text-sm text-brand-green">
-            ✓ บันทึกเรียบร้อยแล้ว
+            ✓ {t('admin.saved')}
           </p>
         )}
 
         {/* Tabs */}
         <nav className="mb-6 flex flex-wrap gap-2">
-          <TabLink tab="users" current={tab} label="ผู้ใช้" />
-          <TabLink tab="dogs" current={tab} label="น้องหมา" />
-          <TabLink tab="guides" current={tab} label="คู่มือ" />
+          <TabLink tab="users" current={tab} label={t('admin.tabUsers')} />
+          <TabLink tab="dogs" current={tab} label={t('admin.tabDogs')} />
+          <TabLink tab="guides" current={tab} label={t('admin.tabGuides')} />
           <TabLink tab="vouchers" current={tab} label="Voucher" />
-          <TabLink tab="referrals" current={tab} label="แนะนำเพื่อน" />
+          <TabLink tab="referrals" current={tab} label={t('admin.tabReferrals')} />
         </nav>
 
         {tab === 'users' && (
           <section className="space-y-3">
             {profiles.length === 0 ? (
-              <p className="text-sm text-brand-muted">ยังไม่มีผู้ใช้</p>
+              <p className="text-sm text-brand-muted">{t('admin.noUsers')}</p>
             ) : (
               profiles.map((p) => (
                 <UserRow key={p.id} profile={p} isSelf={p.id === profile.id} />
@@ -97,21 +99,21 @@ export default async function AdminPage({
             {/* Create dog */}
             <details className="dark-card">
               <summary className="cursor-pointer font-medium text-brand-cream">
-                + เพิ่มน้องหมาใหม่
+                + {t('admin.addDog')}
               </summary>
               <ResetForm action={createDog} className="mt-4 space-y-3">
                 <div>
-                  <label className="label">ชื่อน้อง</label>
+                  <label className="label">{t('admin.dogNameLabel')}</label>
                   <input name="name" required className="input" />
                 </div>
                 <div>
-                  <label className="label">พันธุ์</label>
-                  <input name="breed" className="input" placeholder="เช่น Shetland Sheepdog" list="dog-breeds" />
+                  <label className="label">{t('admin.breedLabel')}</label>
+                  <input name="breed" className="input" placeholder={t('admin.breedPlaceholder')} list="dog-breeds" />
                 </div>
                 <div>
-                  <label className="label">เจ้าของ</label>
+                  <label className="label">{t('admin.ownerLabel')}</label>
                   <select name="ownerId" className="input" defaultValue="">
-                    <option value="">— ยังไม่ผูกเจ้าของ —</option>
+                    <option value="">{t('admin.noOwnerOption')}</option>
                     {owners.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.display_name || o.id.slice(0, 8)}
@@ -120,7 +122,7 @@ export default async function AdminPage({
                   </select>
                 </div>
                 <div>
-                  <label className="label">รูปน้อง (ไม่บังคับ)</label>
+                  <label className="label">{t('admin.dogPhotoOptionalLabel')}</label>
                   <input
                     type="file"
                     name="photo"
@@ -131,24 +133,24 @@ export default async function AdminPage({
                 <label className="flex items-center gap-2 rounded-xl border border-black/10 bg-brand-bg/50 px-3 py-2.5">
                   <input type="checkbox" name="active_training" className="mt-0.5" defaultChecked />
                   <span className="text-sm text-brand-cream">
-                    กำลังฝึกกับครูในช่วงนี้
+                    {t('admin.activeTrainingLabel')}
                   </span>
                 </label>
                 <label className="flex items-start gap-2 rounded-xl border border-black/10 bg-brand-bg/50 px-3 py-2.5">
                   <input type="checkbox" name="training_only" className="mt-0.5" />
                   <span className="text-sm text-brand-cream">
-                    ฝึกอย่างเดียว
+                    {t('admin.trainingOnlyLabel')}
                     <span className="block text-xs text-brand-muted">
-                      สำหรับน้องที่เจ้าของยังไม่ได้ใช้บริการ — โฟกัสที่เกม ซ่อนแท็บสุขภาพ/โภชนาการ
+                      {t('admin.trainingOnlyHint')}
                     </span>
                   </span>
                 </label>
-                <SubmitButton pendingText="กำลังเพิ่ม…">เพิ่มน้อง</SubmitButton>
+                <SubmitButton pendingText={t('admin.addingPending')}>{t('admin.addDogSubmit')}</SubmitButton>
               </ResetForm>
             </details>
 
             {dogs.length === 0 ? (
-              <p className="text-sm text-brand-muted">ยังไม่มีน้องหมา</p>
+              <p className="text-sm text-brand-muted">{t('admin.noDogs')}</p>
             ) : (
               [...dogs]
                 .sort((a, b) => Number(b.active_training) - Number(a.active_training))
@@ -217,21 +219,22 @@ function AdminOverview({
     days: number;
   }[];
 }) {
+  const t = getT();
   const fmt = (iso: string) =>
     new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
 
   return (
     <section className="mb-6 space-y-3">
       <div className="grid grid-cols-3 gap-3">
-        <Stat label="น้องหมา" value={dogCount} />
-        <Stat label="ผู้ใช้" value={userCount} />
-        <Stat label="วัคซีนใกล้ครบ" value={upcoming.length} highlight={upcoming.length > 0} />
+        <Stat label={t('admin.statDogs')} value={dogCount} />
+        <Stat label={t('admin.statUsers')} value={userCount} />
+        <Stat label={t('admin.statVaccineDue')} value={upcoming.length} highlight={upcoming.length > 0} />
       </div>
 
       {upcoming.length > 0 && (
         <div className="dark-card">
           <p className="mb-2 text-sm font-semibold text-brand-cream">
-            วัคซีนใกล้ครบกำหนด (31 วัน)
+            {t('admin.vaccineDueTitle')}
           </p>
           <ul className="space-y-1.5">
             {upcoming.slice(0, 6).map((v) => (
@@ -254,17 +257,17 @@ function AdminOverview({
                   }`}
                 >
                   {v.days < 0
-                    ? `เลย ${Math.abs(v.days)} วัน`
+                    ? `${t('admin.overduePrefix')} ${Math.abs(v.days)} ${t('admin.daysUnit')}`
                     : v.days === 0
-                      ? 'วันนี้'
-                      : `${fmt(v.nextDueOn)} · อีก ${v.days} วัน`}
+                      ? t('admin.today')
+                      : `${fmt(v.nextDueOn)} · ${t('admin.inPrefix')} ${v.days} ${t('admin.daysUnit')}`}
                 </span>
               </li>
             ))}
           </ul>
           {upcoming.length > 6 && (
             <p className="mt-2 text-xs text-brand-muted">
-              และอีก {upcoming.length - 6} รายการ
+              {t('admin.andMorePrefix')} {upcoming.length - 6} {t('admin.itemsUnit')}
             </p>
           )}
         </div>
@@ -295,12 +298,12 @@ function Stat({
 }
 
 async function GuidesEditor() {
+  const t = getT();
   const lessons = await getLessons();
   return (
     <section className="space-y-3">
       <p className="text-sm text-brand-muted">
-        ใส่/แก้เนื้อหาคู่มือแต่ละเกม (รองรับ Markdown เช่น **ตัวหนา**, - รายการ)
-        เจ้าของจะกดดูได้จากการ์ดเกมในหน้าของตัวเอง
+        {t('admin.guidesHelp')}
       </p>
       {lessons.map((lesson) => {
         const num = String(lesson.id).padStart(2, '0');
@@ -318,37 +321,37 @@ async function GuidesEditor() {
                     : 'bg-black/5 text-brand-muted'
                 }`}
               >
-                {filled ? 'มีเนื้อหา' : 'ว่าง'}
+                {filled ? t('admin.hasContent') : t('admin.empty')}
               </span>
             </summary>
 
             <form action={updateLessonContent} className="mt-4 space-y-3">
               <input type="hidden" name="lessonId" value={lesson.id} />
               <div>
-                <label className="label">สรุปสั้นๆ (ไม่บังคับ)</label>
+                <label className="label">{t('admin.summaryLabel')}</label>
                 <input
                   name="summary"
                   defaultValue={lesson.summary ?? ''}
                   className="input"
-                  placeholder="1 บรรทัดอธิบายเกมนี้"
+                  placeholder={t('admin.summaryPlaceholder')}
                 />
               </div>
               <div>
-                <label className="label">เนื้อหาคู่มือ</label>
+                <label className="label">{t('admin.guideContentLabel')}</label>
                 <MarkdownEditor
                   name="content"
                   defaultValue={lesson.content ?? ''}
                   rows={10}
-                  placeholder="วางเนื้อหาจากคู่มือได้เลย · กดปุ่มด้านบนเพื่อใส่หัวข้อ/ตัวหนา/รายการ"
+                  placeholder={t('admin.guideContentPlaceholder')}
                 />
               </div>
               <div className="flex items-center gap-3">
-                <SubmitButton>บันทึก</SubmitButton>
+                <SubmitButton>{t('admin.save')}</SubmitButton>
                 <Link
                   href={`/games/${lesson.slug ?? lesson.id}`}
                   className="text-sm text-brand-teal hover:underline"
                 >
-                  เปิดหน้าคู่มือ →
+                  {t('admin.openGuidePage')} →
                 </Link>
               </div>
             </form>
@@ -360,13 +363,14 @@ async function GuidesEditor() {
 }
 
 const CLAIM_STATUS: { value: string; label: string; cls: string }[] = [
-  { value: 'new', label: 'ใหม่', cls: 'bg-brand-gold/15 text-brand-goldText' },
-  { value: 'contacted', label: 'ติดต่อแล้ว', cls: 'bg-brand-blue/15 text-brand-blue' },
-  { value: 'attended', label: 'มาเรียนแล้ว', cls: 'bg-brand-green/15 text-brand-green' },
-  { value: 'expired', label: 'หมดอายุ', cls: 'bg-black/10 text-brand-muted' },
+  { value: 'new', label: 'admin.claimNew', cls: 'bg-brand-gold/15 text-brand-goldText' },
+  { value: 'contacted', label: 'admin.claimContacted', cls: 'bg-brand-blue/15 text-brand-blue' },
+  { value: 'attended', label: 'admin.claimAttended', cls: 'bg-brand-green/15 text-brand-green' },
+  { value: 'expired', label: 'admin.claimExpired', cls: 'bg-black/10 text-brand-muted' },
 ];
 
 async function VoucherManager() {
+  const t = getT();
   const [campaigns, claims] = await Promise.all([
     getCampaignsWithCounts(),
     getClaims(),
@@ -379,54 +383,54 @@ async function VoucherManager() {
       {/* Create campaign */}
       <details className="dark-card">
         <summary className="cursor-pointer font-medium text-brand-cream">
-          + สร้างแคมเปญใหม่
+          + {t('admin.createCampaign')}
         </summary>
         <form action={createCampaign} className="mt-4 space-y-3">
           <div>
-            <label className="label">ชื่อแคมเปญ *</label>
-            <input name="name" required className="input" placeholder="เช่น ทดลองเรียนฟรี 1 คาบ" />
+            <label className="label">{t('admin.campaignNameLabel')} *</label>
+            <input name="name" required className="input" placeholder={t('admin.campaignNamePlaceholder')} />
           </div>
           <div>
-            <label className="label">ลิงก์ (slug) *</label>
+            <label className="label">{t('admin.slugLabel')} *</label>
             <input
               name="slug"
               required
               className="input"
-              placeholder="เช่น free-trial-vetabc (a-z, 0-9, -)"
+              placeholder={t('admin.slugPlaceholder')}
             />
             <p className="mt-1 text-xs text-brand-muted">
-              จะได้ลิงก์ {appUrl}/claim/<span className="text-brand-goldText">slug</span>
+              {t('admin.slugPreviewLabel')} {appUrl}/claim/<span className="text-brand-goldText">slug</span>
             </p>
           </div>
           <div>
-            <label className="label">พาร์ทเนอร์ (ไม่บังคับ)</label>
+            <label className="label">{t('admin.partnerOptionalLabel')}</label>
             <input
               name="partner"
               className="input"
-              placeholder="เช่น รพส. / งานอีเวนต์ / ฟาร์มที่รับน้องมา"
+              placeholder={t('admin.partnerPlaceholder')}
             />
           </div>
           <div>
-            <label className="label">คำอธิบาย (โชว์บนหน้าเคลม)</label>
+            <label className="label">{t('admin.descriptionClaimLabel')}</label>
             <MarkdownEditor
               name="description"
               rows={6}
-              placeholder="เล่ารายละเอียดแคมเปญ · กดปุ่มด้านบนเพื่อใส่หัวข้อ/ตัวหนา/รายการ"
+              placeholder={t('admin.campaignDescPlaceholder')}
             />
           </div>
           <div>
-            <label className="label">จำกัดจำนวนสิทธิ์ (เว้นว่าง = ไม่จำกัด)</label>
-            <input name="max_claims" inputMode="numeric" className="input" placeholder="เช่น 50" />
+            <label className="label">{t('admin.maxClaimsLabel')}</label>
+            <input name="max_claims" inputMode="numeric" className="input" placeholder={t('admin.maxClaimsPlaceholder')} />
           </div>
-          <SubmitButton pendingText="กำลังสร้าง…">สร้างแคมเปญ</SubmitButton>
+          <SubmitButton pendingText={t('admin.creatingPending')}>{t('admin.createCampaignSubmit')}</SubmitButton>
         </form>
       </details>
 
       {/* Campaign list */}
       <section className="space-y-3">
-        <h3 className="text-lg font-bold text-brand-cream">แคมเปญ</h3>
+        <h3 className="text-lg font-bold text-brand-cream">{t('admin.campaignsHeading')}</h3>
         {campaigns.length === 0 ? (
-          <p className="text-sm text-brand-muted">ยังไม่มีแคมเปญ</p>
+          <p className="text-sm text-brand-muted">{t('admin.noCampaigns')}</p>
         ) : (
           campaigns.map((c) => (
             <div key={c.id} className="dark-card">
@@ -441,18 +445,18 @@ async function VoucherManager() {
                           : 'bg-black/10 text-brand-muted'
                       }`}
                     >
-                      {c.active ? 'เปิดรับ' : 'ปิด'}
+                      {c.active ? t('admin.campaignOpen') : t('admin.campaignClosedBadge')}
                     </span>
                   </p>
                   {c.partner && (
-                    <p className="text-xs text-brand-muted">ร่วมกับ {c.partner}</p>
+                    <p className="text-xs text-brand-muted">{t('admin.withPartnerPrefix')} {c.partner}</p>
                   )}
                   <p className="mt-1 break-all text-xs text-brand-goldText">
                     {appUrl}/claim/{c.slug}
                   </p>
                   <p className="mt-1 text-xs text-brand-muted">
-                    เคลมแล้ว {c.claim_count}
-                    {c.max_claims != null ? ` / ${c.max_claims}` : ''} สิทธิ์
+                    {t('admin.claimedPrefix')} {c.claim_count}
+                    {c.max_claims != null ? ` / ${c.max_claims}` : ''} {t('admin.claimsUnit')}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -461,7 +465,7 @@ async function VoucherManager() {
                     <input type="hidden" name="campaignId" value={c.id} />
                     <input type="hidden" name="active" value={(!c.active).toString()} />
                     <button type="submit" className="btn-ghost">
-                      {c.active ? 'ปิดรับ' : 'เปิดรับ'}
+                      {c.active ? t('admin.campaignCloseBtn') : t('admin.campaignOpen')}
                     </button>
                   </form>
                 </div>
@@ -469,27 +473,27 @@ async function VoucherManager() {
 
               <details className="mt-3">
                 <summary className="cursor-pointer text-sm text-brand-goldText">
-                  แก้ไขแคมเปญ
+                  {t('admin.editCampaign')}
                 </summary>
                 <form action={updateCampaign} className="mt-3 space-y-3">
                   <input type="hidden" name="campaignId" value={c.id} />
                   <div>
-                    <label className="label">ชื่อแคมเปญ *</label>
+                    <label className="label">{t('admin.campaignNameLabel')} *</label>
                     <input name="name" defaultValue={c.name} required className="input" />
                   </div>
                   <div>
-                    <label className="label">ลิงก์ (slug) *</label>
+                    <label className="label">{t('admin.slugLabel')} *</label>
                     <input name="slug" defaultValue={c.slug} required className="input" />
                     <p className="mt-1 text-xs text-brand-muted">
-                      ⚠️ ถ้าเปลี่ยน slug ลิงก์/QR เดิมที่แจกไปแล้วจะใช้ไม่ได้
+                      ⚠️ {t('admin.slugChangeWarning')}
                     </p>
                   </div>
                   <div>
-                    <label className="label">พาร์ทเนอร์</label>
+                    <label className="label">{t('admin.partnerLabel')}</label>
                     <input name="partner" defaultValue={c.partner ?? ''} className="input" />
                   </div>
                   <div>
-                    <label className="label">คำอธิบาย</label>
+                    <label className="label">{t('admin.descriptionLabel')}</label>
                     <MarkdownEditor
                       name="description"
                       defaultValue={c.description ?? ''}
@@ -497,7 +501,7 @@ async function VoucherManager() {
                     />
                   </div>
                   <div>
-                    <label className="label">จำกัดจำนวนสิทธิ์ (เว้นว่าง = ไม่จำกัด)</label>
+                    <label className="label">{t('admin.maxClaimsLabel')}</label>
                     <input
                       name="max_claims"
                       defaultValue={c.max_claims ?? ''}
@@ -505,7 +509,7 @@ async function VoucherManager() {
                       className="input"
                     />
                   </div>
-                  <SubmitButton>บันทึก</SubmitButton>
+                  <SubmitButton>{t('admin.save')}</SubmitButton>
                 </form>
               </details>
             </div>
@@ -516,17 +520,17 @@ async function VoucherManager() {
       {/* Claims list */}
       <section className="space-y-3">
         <h3 className="text-lg font-bold text-brand-cream">
-          รายการเคลม ({claims.length})
+          {t('admin.claimsListHeading')} ({claims.length})
         </h3>
         {claims.length === 0 ? (
-          <p className="text-sm text-brand-muted">ยังไม่มีคนเคลม</p>
+          <p className="text-sm text-brand-muted">{t('admin.noClaims')}</p>
         ) : (
           claims.map((claim) => (
             <div key={claim.id} className="dark-card">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-medium text-brand-cream">
-                    {claim.dog?.name ?? 'ไม่ระบุน้อง'}
+                    {claim.dog?.name ?? t('admin.unknownDog')}
                     {claim.dog?.breed ? ` · ${claim.dog.breed}` : ''}
                   </p>
                   <p className="text-xs text-brand-muted">
@@ -534,13 +538,13 @@ async function VoucherManager() {
                     {claim.campaign?.name ?? ''}
                   </p>
                   {claim.phone && (
-                    <p className="text-xs text-brand-muted">โทร: {claim.phone}</p>
+                    <p className="text-xs text-brand-muted">{t('admin.phoneLabel')}: {claim.phone}</p>
                   )}
                   {claim.line_id && (
                     <p className="text-xs text-brand-muted">LINE: {claim.line_id}</p>
                   )}
                   {claim.contact && !claim.phone && !claim.line_id && (
-                    <p className="text-xs text-brand-muted">ติดต่อ: {claim.contact}</p>
+                    <p className="text-xs text-brand-muted">{t('admin.contactLabel')}: {claim.contact}</p>
                   )}
                   <p className="mt-1 font-mono text-sm text-brand-goldText">
                     {claim.code}
@@ -555,12 +559,12 @@ async function VoucherManager() {
                   >
                     {CLAIM_STATUS.map((s) => (
                       <option key={s.value} value={s.value}>
-                        {s.label}
+                        {t(s.label)}
                       </option>
                     ))}
                   </select>
                   <button type="submit" className="btn-ghost">
-                    อัปเดต
+                    {t('admin.updateBtn')}
                   </button>
                 </form>
               </div>
@@ -573,26 +577,27 @@ async function VoucherManager() {
 }
 
 async function ReferralsManager() {
+  const t = getT();
   const referrals = await getReferrals();
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-brand-muted">
-        คนที่สมัครผ่านลิงก์แนะนำ — เมื่อเขาซื้อบริการ (นอกแอป) กดบันทึกส่วนแบ่งให้คนแนะนำได้ที่นี่
+        {t('admin.referralsHelp')}
       </p>
 
       {referrals.length === 0 ? (
-        <p className="text-sm text-brand-muted">ยังไม่มีคนสมัครผ่านลิงก์แนะนำ</p>
+        <p className="text-sm text-brand-muted">{t('admin.noReferrals')}</p>
       ) : (
         referrals.map(({ referred, referrerName }) => (
           <div key={referred.id} className="dark-card">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-medium text-brand-cream">
-                  {referred.display_name || 'ผู้ใช้'}
+                  {referred.display_name || t('admin.userFallback')}
                 </p>
                 <p className="text-xs text-brand-muted">
-                  แนะนำโดย <span className="text-brand-goldText">{referrerName || 'ไม่ทราบ'}</span>
+                  {t('admin.referredByLabel')} <span className="text-brand-goldText">{referrerName || t('admin.unknownFallback')}</span>
                   {' · '}
                   {new Date(referred.created_at).toLocaleDateString('th-TH', {
                     day: 'numeric',
@@ -605,26 +610,26 @@ async function ReferralsManager() {
 
             <details className="mt-3">
               <summary className="cursor-pointer text-sm text-brand-goldText">
-                + บันทึกส่วนแบ่ง (เมื่อซื้อแล้ว)
+                + {t('admin.recordRewardSummary')}
               </summary>
               <form action={createReferralReward} className="mt-3 space-y-2">
                 <input type="hidden" name="referredId" value={referred.id} />
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="label">ยอดส่วนแบ่ง (บาท)</label>
+                    <label className="label">{t('admin.rewardAmountLabel')}</label>
                     <input
                       name="amount"
                       inputMode="numeric"
                       className="input"
-                      placeholder="เช่น 200"
+                      placeholder={t('admin.rewardAmountPlaceholder')}
                     />
                   </div>
                   <div>
-                    <label className="label">หมายเหตุ</label>
-                    <input name="note" className="input" placeholder="เช่น ซื้ออาหาร 1 ถุง" />
+                    <label className="label">{t('admin.noteLabel')}</label>
+                    <input name="note" className="input" placeholder={t('admin.notePlaceholder')} />
                   </div>
                 </div>
-                <SubmitButton>บันทึกส่วนแบ่ง</SubmitButton>
+                <SubmitButton>{t('admin.recordRewardSubmit')}</SubmitButton>
               </form>
             </details>
           </div>
@@ -635,14 +640,15 @@ async function ReferralsManager() {
 }
 
 async function ProgressManager({ dogId }: { dogId: string }) {
+  const t = getT();
   const dogs = await getAllDogs();
   const dog = dogs.find((d) => d.id === dogId);
   if (!dog) {
     return (
       <p className="text-sm text-brand-muted">
-        ไม่พบน้องหมา ·{' '}
+        {t('admin.dogNotFound')} ·{' '}
         <Link href="/admin?tab=dogs" className="text-brand-goldText">
-          กลับไปรายการน้อง
+          {t('admin.backToDogList')}
         </Link>
       </p>
     );
@@ -654,7 +660,7 @@ async function ProgressManager({ dogId }: { dogId: string }) {
   return (
     <div className="space-y-6">
       <Link href="/admin?tab=dogs" className="text-sm text-brand-goldText">
-        ← กลับไปรายการน้อง
+        ← {t('admin.backToDogList')}
       </Link>
 
       <section className="dark-card flex flex-wrap items-center justify-between gap-4">
@@ -663,12 +669,12 @@ async function ProgressManager({ dogId }: { dogId: string }) {
           <div>
             <h2 className="text-xl font-bold text-brand-cream">{dog.name}</h2>
             <p className="text-sm text-brand-muted">
-              {dog.breed || 'ไม่ระบุพันธุ์'} ·{' '}
+              {dog.breed || t('admin.unknownBreed')} ·{' '}
               {dogOwners(dog).length
                 ? dogOwners(dog)
                     .map((o) => o.display_name || o.id.slice(0, 6))
                     .join(', ')
-                : 'ยังไม่มีเจ้าของ'}
+                : t('admin.noOwner')}
             </p>
           </div>
         </div>
@@ -676,23 +682,23 @@ async function ProgressManager({ dogId }: { dogId: string }) {
           href={`/admin/preview/${dog.id}`}
           className="inline-flex items-center gap-1.5 rounded-full border border-brand-teal/50 px-4 py-2 text-sm font-medium text-brand-teal transition hover:bg-brand-teal/10"
         >
-          👁 ดูมุมมองเจ้าของ
+          👁 {t('admin.viewOwnerPerspective')}
         </Link>
       </section>
 
       {/* Media consent status — teacher checks before recording */}
       {dog.media_consent ? (
         <p className="rounded-xl border border-brand-green/25 bg-brand-green/10 px-4 py-2.5 text-sm text-brand-green">
-          ✓ เจ้าของยินยอมให้บันทึกภาพ/วิดีโอระหว่างฝึกแล้ว
+          ✓ {t('admin.mediaConsentYes')}
         </p>
       ) : (
         <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-700">
-          ⚠️ เจ้าของยังไม่ยินยอมให้บันทึกภาพ/วิดีโอ — ควรขอความยินยอมก่อนถ่าย
+          ⚠️ {t('admin.mediaConsentNo')}
         </p>
       )}
 
       <section className="space-y-3">
-        <h3 className="text-lg font-bold text-brand-goldText">มาร์กความคืบหน้า 10 เกม</h3>
+        <h3 className="text-lg font-bold text-brand-goldText">{t('admin.markProgress10')}</h3>
         <div className="space-y-3">
           {lessons.map((view) => (
             <AdminGameCard key={view.lesson.id} dogId={dogId} view={view} />
@@ -701,7 +707,7 @@ async function ProgressManager({ dogId }: { dogId: string }) {
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-lg font-bold text-brand-cream">รูป/วิดีโอการฝึก</h3>
+        <h3 className="text-lg font-bold text-brand-cream">{t('admin.trainingMedia')}</h3>
 
         <div className="dark-card">
           <MediaUploader dogId={dogId} withCaption lessons={lessonList} />
@@ -724,20 +730,20 @@ async function ProgressManager({ dogId }: { dogId: string }) {
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={photo.photo_url}
-                    alt={photo.caption ?? 'รูปการฝึก'}
+                    alt={photo.caption ?? t('admin.trainingPhotoAlt')}
                     className="aspect-square w-full object-cover"
                   />
                 )}
                 <figcaption className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-brand-muted">
-                  <span className="truncate">{photo.caption ?? 'การฝึก'}</span>
+                  <span className="truncate">{photo.caption ?? t('admin.trainingFallback')}</span>
                   <form action={deleteSessionPhoto}>
                     <input type="hidden" name="photoId" value={photo.id} />
                     <button
                       type="submit"
-                      aria-label="ลบ"
+                      aria-label={t('admin.delete')}
                       className="text-red-600 hover:text-red-700"
                     >
-                      ลบ
+                      {t('admin.delete')}
                     </button>
                   </form>
                 </figcaption>

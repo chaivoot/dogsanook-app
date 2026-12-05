@@ -1,12 +1,14 @@
 import type { Dog } from '@/lib/types';
 import { dailyEnergy } from '@/lib/der';
 import { foodPortion, splitAllergies } from '@/lib/food';
+import { getT } from '@/lib/i18n-server';
 
 /**
  * Nutrition-coaching promo: shows the estimated main-meal portion as a hook,
  * then advertises ครูวุฒิ (Certified Pet Nutrition Coach, NAVC) with a call CTA.
  */
 export default function FoodRecommendation({ dog }: { dog: Dog }) {
+  const t = getT();
   const der = dailyEnergy(dog.weight_kg, {
     activity: dog.activity_level,
     neutered: dog.neutered,
@@ -49,12 +51,12 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold text-brand-cream">
-                แนะนำมื้อหลักสำหรับ{dog.name}
+                {t('nutri.rec.mainFor')}{dog.name}
               </div>
               <div className="text-xs text-brand-muted">
-                ≈ {portion.gramsMid} ก./วัน{' '}
+                ≈ {portion.gramsMid} {t('nutri.gramsPerDay')}{' '}
                 <span className="text-brand-muted/70">
-                  ({portion.gramsLow}–{portion.gramsHigh} ก. ตาม kcal ของอาหาร)
+                  ({portion.gramsLow}–{portion.gramsHigh} {t('nutri.rec.gramsByKcal')})
                 </span>
               </div>
             </div>
@@ -62,7 +64,7 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
 
           {avoid.length > 0 && (
             <p className="mt-3 text-xs text-brand-cream">
-              เลี่ยง:{' '}
+              {t('nutri.rec.avoid')}{' '}
               {avoid.map((a) => (
                 <span
                   key={a}
@@ -76,9 +78,9 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
 
           <p className="mt-2 text-[11px] leading-relaxed text-brand-muted">
             {treat > 0
-              ? `คิดจากพลังงานมื้อหลัก ${foodBudget} kcal (DER ${der} − ขนม ${treat})`
-              : `เป็นค่าประมาณจาก DER ${der} kcal/วัน`}{' '}
-            — ปริมาณจริงขึ้นกับ kcal ของอาหารแต่ละสูตร
+              ? `${t('nutri.rec.fromMain')} ${foodBudget} kcal (DER ${der} − ${t('nutri.rec.treat')} ${treat})`
+              : `${t('nutri.rec.estFrom')} ${der} ${t('nutri.kcalPerDay')}`}{' '}
+            {t('nutri.rec.realDepends')}
           </p>
 
           <div className="my-4 border-t border-black/10" />
@@ -101,12 +103,12 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
           <path d="M6 12v5c3 3 9 3 12 0v-5" />
         </svg>
         <span className="text-sm font-semibold text-brand-cream">
-          ออกแบบมื้ออาหารเฉพาะน้อง โดยครูวุฒิ
+          {t('nutri.coach.title')}
         </span>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-brand-muted">
-        <span className="text-brand-goldText">Certified Pet Nutrition Coach (NAVC)</span> —
-        ให้คำปรึกษาและออกแบบมื้ออาหารให้เหมาะกับน้องของคุณโดยเฉพาะ
+        <span className="text-brand-goldText">Certified Pet Nutrition Coach (NAVC)</span>{' '}
+        {t('nutri.coach.desc')}
       </p>
       <a
         href={`tel:${tel}`}
@@ -124,7 +126,7 @@ export default function FoodRecommendation({ dog }: { dog: Dog }) {
         >
           <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
         </svg>
-        โทรปรึกษาออกแบบมื้ออาหาร
+        {t('nutri.coach.cta')}
       </a>
     </section>
   );

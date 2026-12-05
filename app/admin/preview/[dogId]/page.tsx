@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
+import { getT } from '@/lib/i18n-server';
 import { getDogById, getDogProgress } from '@/lib/data';
 import AppHeader from '@/components/AppHeader';
 import DogAvatar from '@/components/DogAvatar';
@@ -16,6 +17,7 @@ export default async function OwnerPreviewPage({
   params: { dogId: string };
 }) {
   const profile = await requireStaff();
+  const t = getT();
   const dog = await getDogById(params.dogId);
   if (!dog) notFound();
 
@@ -44,15 +46,16 @@ export default async function OwnerPreviewPage({
             href={`/admin?tab=progress&dog=${dog.id}`}
             className="text-sm text-brand-goldText"
           >
-            ← กลับไปจัดการเกม
+            ← {t('admin.backToManageGame')}
           </Link>
         </div>
 
         {/* Preview banner */}
         <div className="mb-5 rounded-card border border-brand-teal/30 bg-brand-teal/10 px-4 py-3 text-sm text-brand-cream">
-          👁 กำลังดู <span className="font-semibold">มุมมองเจ้าของ</span>{' '}
-          (พรีวิว) — ปุ่มเช็คอินถูกซ่อนไว้ นี่คือหน้าที่เจ้าของของ{' '}
-          <span className="font-semibold">{dog.name}</span> เห็น
+          👁 {t('admin.previewViewing')}{' '}
+          <span className="font-semibold">{t('admin.ownerPerspective')}</span>{' '}
+          {t('admin.previewMiddle')}{' '}
+          <span className="font-semibold">{dog.name}</span> {t('admin.previewSees')}
         </div>
 
         <div className="space-y-6">
@@ -79,7 +82,7 @@ export default async function OwnerPreviewPage({
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-brand-goldText">
-              ระบบติดตามการเรียนสุนัข 10 เกม
+              {t('admin.trackingSystem10')}
             </h2>
             <Legend />
             <div className="mt-3 space-y-3">
@@ -98,7 +101,7 @@ export default async function OwnerPreviewPage({
           {otherPhotos.length > 0 && (
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-brand-cream">
-                รูป/วิดีโออื่นๆ
+                {t('admin.otherMedia')}
               </h2>
               <PhotoGallery photos={otherPhotos} lessons={lessonList} />
             </section>

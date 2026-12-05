@@ -1,6 +1,7 @@
 'use client';
 
 import { deleteDogAsAdmin } from '@/app/admin/actions';
+import { useT } from '@/components/LangProvider';
 
 /** Staff delete-dog button with a native confirmation. */
 export default function DeleteDogAdminButton({
@@ -10,13 +11,14 @@ export default function DeleteDogAdminButton({
   dogId: string;
   dogName: string;
 }) {
+  const t = useT();
   return (
     <form
       action={deleteDogAsAdmin}
       onSubmit={(e) => {
         if (
           !window.confirm(
-            `ลบน้อง "${dogName}" ออกจากระบบ?\nข้อมูลความคืบหน้า เช็คอิน รูป และการผูกเจ้าของทั้งหมดจะถูกลบด้วย และกู้คืนไม่ได้`,
+            `${t('admin.deleteConfirmLine1a')} "${dogName}" ${t('admin.deleteConfirmLine1b')}\n${t('admin.deleteConfirmLine2')}`,
           )
         ) {
           e.preventDefault();
@@ -28,7 +30,7 @@ export default function DeleteDogAdminButton({
         type="submit"
         className="rounded-full border border-red-500/40 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-500/10"
       >
-        ลบน้องตัวนี้
+        {t('admin.deleteThisDog')}
       </button>
     </form>
   );

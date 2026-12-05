@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { STORAGE_BUCKET } from '@/lib/types';
 import { createMediaUploadUrl, recordSessionMedia } from '@/app/_actions/media';
+import { useT } from '@/components/LangProvider';
 
 /**
  * Uploads a photo or video straight from the browser to Supabase Storage
@@ -16,7 +17,7 @@ export default function MediaUploader({
   lessonId = null,
   lessons,
   withCaption = false,
-  label = '📷 อัปโหลดรูป/วิดีโอ',
+  label,
 }: {
   dogId: string;
   lessonId?: number | null;
@@ -30,6 +31,8 @@ export default function MediaUploader({
   const [lesson, setLesson] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const t = useT();
+  const resolvedLabel = label ?? t('misc.upload.label');
 
   const chosenLessonId = lessons
     ? lesson
@@ -45,7 +48,7 @@ export default function MediaUploader({
     const sizeMb = file.size / (1024 * 1024);
     if (sizeMb > MAX_MB) {
       setErr(
-        `ไฟล์ใหญ่เกินไป (${sizeMb.toFixed(0)}MB) · สูงสุด ~${MAX_MB}MB — ลองถ่ายสั้นลง หรือถ่ายที่ 1080p`,
+        `${t('misc.upload.tooBigPre')} (${sizeMb.toFixed(0)}MB) · ${t('misc.upload.max')} ~${MAX_MB}MB — ${t('misc.upload.tooBigTip')}`,
       );
       if (inputRef.current) inputRef.current.value = '';
       return;
@@ -79,7 +82,7 @@ export default function MediaUploader({
       if (inputRef.current) inputRef.current.value = '';
       router.refresh();
     } catch {
-      setErr('อัปโหลดไม่สำเร็จ ลองใหม่ (ไฟล์อาจใหญ่เกินไป)');
+      setErr(t('misc.upload.failBig'));
     } finally {
       setBusy(false);
     }
@@ -93,7 +96,7 @@ export default function MediaUploader({
           onChange={(e) => setLesson(e.target.value)}
           className="input"
         >
-          <option value="">— ไม่ระบุเกม —</option>
+          <option value="">{t('misc.upload.noGame')}</option>
           {lessons.map((l) => (
             <option key={l.id} value={l.id}>
               {String(l.id).padStart(2, '0')} · {l.name_th}
@@ -105,7 +108,7 @@ export default function MediaUploader({
         <input
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
-          placeholder="คำบรรยาย (ไม่บังคับ) เช่น ครั้งที่ 3"
+          placeholder={t('misc.upload.caption.ph')}
           className="input"
         />
       )}
@@ -120,10 +123,10 @@ export default function MediaUploader({
         }}
         className="block w-full text-sm text-brand-mutedInk file:mr-3 file:rounded-full file:border-0 file:bg-brand-blue file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white disabled:opacity-60"
       />
-      {busy && <p className="text-xs text-brand-blue">กำลังอัปโหลด… อย่าปิดหน้านี้</p>}
+      {busy && <p className="text-xs text-brand-blue">{t('misc.upload.busy')}</p>}
       {err && <p className="text-xs text-red-600">{err}</p>}
       {!busy && !err && (
-        <p className="text-xs text-brand-mutedInk">{label} · รองรับคลิปวิดีโอด้วย</p>
+        <p className="text-xs text-brand-mutedInk">{resolvedLabel} · {t('misc.upload.supportsVideo')}</p>
       )}
     </div>
   );
