@@ -47,11 +47,18 @@ export async function createDog(formData: FormData) {
   const breed = String(formData.get('breed') ?? '').trim() || null;
   const ownerId = String(formData.get('ownerId') ?? '') || null;
   const trainingOnly = formData.get('training_only') === 'on';
+  const activeTraining = formData.get('active_training') === 'on';
 
   const admin = createServiceClient();
   const { data: created } = await admin
     .from('dogs')
-    .insert({ name, breed, owner_id: ownerId, training_only: trainingOnly })
+    .insert({
+      name,
+      breed,
+      owner_id: ownerId,
+      training_only: trainingOnly,
+      active_training: activeTraining,
+    })
     .select('id')
     .single();
   if (!created) return;
@@ -144,11 +151,18 @@ export async function updateDogDetails(formData: FormData) {
   const breed = String(formData.get('breed') ?? '').trim() || null;
   const notes = String(formData.get('notes') ?? '').trim() || null;
   const trainingOnly = formData.get('training_only') === 'on';
+  const activeTraining = formData.get('active_training') === 'on';
 
   const admin = createServiceClient();
   await admin
     .from('dogs')
-    .update({ name, breed, notes, training_only: trainingOnly })
+    .update({
+      name,
+      breed,
+      notes,
+      training_only: trainingOnly,
+      active_training: activeTraining,
+    })
     .eq('id', dogId);
   revalidatePath('/admin');
   redirect('/admin?tab=dogs&saved=1');

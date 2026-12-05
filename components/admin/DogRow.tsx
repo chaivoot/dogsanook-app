@@ -24,7 +24,14 @@ export default function DogRow({
         <div className="flex min-w-0 items-center gap-3">
           <DogAvatar dog={dog} size={44} />
           <div className="min-w-0">
-            <p className="truncate font-medium text-brand-cream">{dog.name}</p>
+            <p className="flex items-center gap-2 truncate font-medium text-brand-cream">
+              {dog.name}
+              {dog.active_training && (
+                <span className="shrink-0 rounded-full bg-brand-green/15 px-2 py-0.5 text-[11px] font-medium text-brand-green">
+                  กำลังฝึก
+                </span>
+              )}
+            </p>
             <p className="truncate text-xs text-brand-muted">
               {dog.breed || 'ไม่ระบุพันธุ์'} ·{' '}
               {currentOwners.length
@@ -120,6 +127,14 @@ export default function DogRow({
                 className="input"
               />
             </div>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="active_training"
+                defaultChecked={dog.active_training}
+              />
+              <span className="text-sm text-brand-cream">กำลังฝึกกับครูในช่วงนี้</span>
+            </label>
             <label className="flex items-start gap-2">
               <input
                 type="checkbox"

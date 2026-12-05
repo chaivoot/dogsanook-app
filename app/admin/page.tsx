@@ -13,6 +13,7 @@ import {
 import { dogOwners } from '@/lib/types';
 import AppHeader from '@/components/AppHeader';
 import SubmitButton from '@/components/SubmitButton';
+import ResetForm from '@/components/ResetForm';
 import MarkdownEditor from '@/components/MarkdownEditor';
 import QrButton from '@/components/QrButton';
 import MediaUploader from '@/components/MediaUploader';
@@ -98,7 +99,7 @@ export default async function AdminPage({
               <summary className="cursor-pointer font-medium text-brand-cream">
                 + เพิ่มน้องหมาใหม่
               </summary>
-              <form action={createDog} className="mt-4 space-y-3">
+              <ResetForm action={createDog} className="mt-4 space-y-3">
                 <div>
                   <label className="label">ชื่อน้อง</label>
                   <input name="name" required className="input" />
@@ -127,6 +128,12 @@ export default async function AdminPage({
                     className="block w-full text-sm text-brand-muted file:mr-3 file:rounded-full file:border-0 file:bg-brand-gold file:px-4 file:py-2 file:font-semibold file:text-brand-ink"
                   />
                 </div>
+                <label className="flex items-center gap-2 rounded-xl border border-black/10 bg-brand-bg/50 px-3 py-2.5">
+                  <input type="checkbox" name="active_training" className="mt-0.5" defaultChecked />
+                  <span className="text-sm text-brand-cream">
+                    กำลังฝึกกับครูในช่วงนี้
+                  </span>
+                </label>
                 <label className="flex items-start gap-2 rounded-xl border border-black/10 bg-brand-bg/50 px-3 py-2.5">
                   <input type="checkbox" name="training_only" className="mt-0.5" />
                   <span className="text-sm text-brand-cream">
@@ -137,15 +144,15 @@ export default async function AdminPage({
                   </span>
                 </label>
                 <SubmitButton pendingText="กำลังเพิ่ม…">เพิ่มน้อง</SubmitButton>
-              </form>
+              </ResetForm>
             </details>
 
             {dogs.length === 0 ? (
               <p className="text-sm text-brand-muted">ยังไม่มีน้องหมา</p>
             ) : (
-              dogs.map((dog) => (
-                <DogRow key={dog.id} dog={dog} owners={owners} />
-              ))
+              [...dogs]
+                .sort((a, b) => Number(b.active_training) - Number(a.active_training))
+                .map((dog) => <DogRow key={dog.id} dog={dog} owners={owners} />)
             )}
           </section>
         )}
