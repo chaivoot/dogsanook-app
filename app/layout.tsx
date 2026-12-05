@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import LangProvider from '@/components/LangProvider';
+import { getLocale } from '@/lib/i18n-server';
 
 export const metadata: Metadata = {
   title: 'หมาสนุก · ระบบติดตามการเรียนของน้องหมา',
@@ -18,8 +20,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const locale = getLocale();
   return (
-    <html lang="th">
+    <html lang={locale}>
       <head>
         {/* Prompt — the friendly rounded Thai/Latin font used on dogsanook.com.
             Loaded at runtime so builds don't depend on outbound network. */}
@@ -34,7 +37,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-dvh font-sans antialiased">{children}</body>
+      <body className="min-h-dvh font-sans antialiased">
+        <LangProvider locale={locale}>{children}</LangProvider>
+      </body>
     </html>
   );
 }

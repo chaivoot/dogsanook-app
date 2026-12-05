@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Dog, DogInvite, Profile } from '@/lib/types';
 import { dogOwners } from '@/lib/types';
 import { requireProfile } from '@/lib/auth';
+import { getT } from '@/lib/i18n-server';
 import {
   getDogsForOwner,
   getDogById,
@@ -58,31 +59,22 @@ export default async function DashboardPage({
   const defaultTab: Tab = trainingOnly ? 'training' : 'info';
   const requested = searchParams.tab as Tab;
   const tab: Tab = allowedTabs.includes(requested) ? requested : defaultTab;
+  const t = getT();
 
   return (
     <div className="min-h-dvh pb-24">
       <AppHeader profile={profile} />
 
       <main className="mx-auto max-w-md px-5 py-6">
-        {searchParams.mc === 'ok' && (
-          <Banner tone="green">✓ บันทึกการยินยอมเรียบร้อยแล้ว</Banner>
-        )}
-        {searchParams.mc === 'err' && (
-          <Banner tone="red">
-            บันทึกไม่สำเร็จ (เกิดข้อผิดพลาดฝั่งฐานข้อมูล) — ลองใหม่หรือแจ้งแอดมิน
-          </Banner>
-        )}
-        {searchParams.mc === 'auth' && (
-          <Banner tone="amber">ไม่มีสิทธิ์บันทึกการยินยอมสำหรับน้องตัวนี้</Banner>
-        )}
+        {searchParams.mc === 'ok' && <Banner tone="green">{t('dash.b.mcOk')}</Banner>}
+        {searchParams.mc === 'err' && <Banner tone="red">{t('dash.b.mcErr')}</Banner>}
+        {searchParams.mc === 'auth' && <Banner tone="amber">{t('dash.b.mcAuth')}</Banner>}
         {searchParams.health === 'ok' && (
-          <Banner tone="green">✓ บันทึกข้อมูลสุขภาพเรียบร้อยแล้ว</Banner>
+          <Banner tone="green">{t('dash.b.healthOk')}</Banner>
         )}
-        {searchParams.food === 'ok' && (
-          <Banner tone="green">✓ บันทึกอาหารปัจจุบันเรียบร้อยแล้ว</Banner>
-        )}
+        {searchParams.food === 'ok' && <Banner tone="green">{t('dash.b.foodOk')}</Banner>}
         {searchParams.joined === '1' && (
-          <Banner tone="green">✓ เข้าร่วมเป็นเจ้าของร่วมเรียบร้อยแล้ว 🎉</Banner>
+          <Banner tone="green">{t('dash.b.joined')}</Banner>
         )}
 
         {dogs.length === 0 ? (
@@ -134,6 +126,7 @@ async function TabContent({
   profile: Profile;
 }) {
   const ownerId = profile.id;
+  const t = getT();
 
   if (tab === 'nutrition') {
     return <NutritionDashboard dog={dog} />;
@@ -180,7 +173,10 @@ async function TabContent({
 
     return (
       <div className="space-y-6">
-        <h1 className="text-xl font-bold text-brand-cream">การฝึกของ{dog.name}</h1>
+        <h1 className="text-xl font-bold text-brand-cream">
+          {t('training.heading')}
+          {dog.name}
+        </h1>
 
         {!hasProgress && (
           <section className="rounded-card border border-brand-gold/25 bg-brand-gold/[.06] p-4 text-center">
@@ -253,10 +249,14 @@ function ManageDog({
 }) {
   const appUrl =
     process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://app.dogsanook.com';
+  const t = getT();
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold text-brand-cream">จัดการ{dog.name}</h1>
+      <h1 className="text-xl font-bold text-brand-cream">
+        {t('manage.heading')}
+        {dog.name}
+      </h1>
 
       {/* Referral — per user, not per dog */}
       <section className="dark-card">
@@ -408,45 +408,48 @@ function ManageDog({
 }
 
 function AddDogForm() {
+  const t = getT();
   return (
     <details className="mt-8 dark-card">
-      <summary className="cursor-pointer font-medium text-brand-cream">+ เพิ่มน้องหมา</summary>
+      <summary className="cursor-pointer font-medium text-brand-cream">
+        {t('dash.addDog')}
+      </summary>
       <form action={addDog} className="mt-4 space-y-3">
         <div>
-          <label className="label">ชื่อน้อง</label>
-          <input name="name" required className="input" placeholder="เช่น มอมแมม" />
+          <label className="label">{t('dog.name')}</label>
+          <input name="name" required className="input" placeholder={t('dog.name.ph')} />
         </div>
         <div>
-          <label className="label">พันธุ์ (ไม่บังคับ)</label>
-          <input name="breed" className="input" placeholder="เช่น Shetland Sheepdog" />
+          <label className="label">{t('dog.breed')}</label>
+          <input name="breed" className="input" placeholder={t('dog.breed.ph')} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="label">เพศ</label>
+            <label className="label">{t('dog.sex')}</label>
             <select name="sex" defaultValue="" className="input">
-              <option value="">— ไม่ระบุ —</option>
-              <option value="male">ผู้</option>
-              <option value="female">เมีย</option>
+              <option value="">{t('dog.sex.unset')}</option>
+              <option value="male">{t('dog.sex.male')}</option>
+              <option value="female">{t('dog.sex.female')}</option>
             </select>
           </div>
           <div>
-            <label className="label">วันเกิด</label>
+            <label className="label">{t('dog.birthdate')}</label>
             <input type="date" name="birthdate" className="input" />
           </div>
         </div>
         <div>
-          <label className="label">น้ำหนัก (กก.) — ไว้คำนวณ DER</label>
+          <label className="label">{t('dog.weightCalc')}</label>
           <input
             name="weight_kg"
             type="number"
             step="0.1"
             min="0"
             className="input"
-            placeholder="เช่น 12.4"
+            placeholder="12.4"
           />
         </div>
         <div>
-          <label className="label">รูปน้อง (ไม่บังคับ)</label>
+          <label className="label">{t('dog.photoOptional')}</label>
           <input
             type="file"
             name="photo"
@@ -454,7 +457,9 @@ function AddDogForm() {
             className="block w-full text-sm text-brand-muted file:mr-3 file:rounded-full file:border-0 file:bg-brand-gold file:px-4 file:py-2 file:font-semibold file:text-brand-ink"
           />
         </div>
-        <SubmitButton pendingText="กำลังเพิ่ม…">เพิ่มน้อง</SubmitButton>
+        <SubmitButton pendingText={t('dash.addDog.pending')}>
+          {t('dash.addDog.submit')}
+        </SubmitButton>
       </form>
     </details>
   );
@@ -494,13 +499,12 @@ function MediaConsentCard({ dog }: { dog: Dog }) {
 }
 
 function EmptyState() {
+  const t = getT();
   return (
     <div className="dark-card text-center">
       <div className="text-5xl">🐾</div>
-      <h1 className="mt-4 text-xl font-bold text-brand-cream">ยังไม่มีน้องหมาในบัญชี</h1>
-      <p className="mt-2 text-sm text-brand-muted">
-        เพิ่มน้องของคุณด้านล่าง หรือรอครูผูกน้องเข้ากับบัญชีให้
-      </p>
+      <h1 className="mt-4 text-xl font-bold text-brand-cream">{t('dash.empty.title')}</h1>
+      <p className="mt-2 text-sm text-brand-muted">{t('dash.empty.sub')}</p>
     </div>
   );
 }

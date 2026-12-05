@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getT } from '@/lib/i18n-server';
 
 type Tab = 'info' | 'nutrition' | 'training' | 'manage';
 
@@ -33,13 +34,6 @@ const ICONS: Record<Tab, React.ReactNode> = {
   ),
 };
 
-const LABELS: Record<Tab, string> = {
-  info: 'น้องหมา',
-  nutrition: 'โภชนาการ',
-  training: 'การฝึก',
-  manage: 'จัดการ',
-};
-
 const ORDER: Tab[] = ['info', 'nutrition', 'training', 'manage'];
 
 /** Fixed mobile bottom nav, matching the mockup. Preserves the active dog. */
@@ -52,10 +46,11 @@ export default function BottomNav({
   dogId?: string | null;
   tabs?: Tab[];
 }) {
+  const tr = getT();
   const q = (tab: Tab) =>
     dogId ? `/dashboard?tab=${tab}&dog=${dogId}` : `/dashboard?tab=${tab}`;
 
-  const shown = ORDER.filter((t) => !tabs || tabs.includes(t));
+  const shown = ORDER.filter((x) => !tabs || tabs.includes(x));
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-brand-bg/95 backdrop-blur">
@@ -85,7 +80,7 @@ export default function BottomNav({
               >
                 {ICONS[tab]}
               </svg>
-              {LABELS[tab]}
+              {tr(`nav.${tab}`)}
             </Link>
           );
         })}
