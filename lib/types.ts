@@ -193,4 +193,50 @@ export interface VoucherClaim {
   created_at: string;
 }
 
+// --- Trainer schedule & bookings --------------------------------------------
+
+export interface TrainerSettings {
+  profile_id: string;
+  bookable: boolean;
+  slot_minutes: number;
+  google_refresh_token: string | null;
+  google_calendar_id: string;
+  google_email: string | null;
+  google_connected_at: string | null;
+  created_at: string;
+}
+
+export interface TrainerAvailability {
+  id: string;
+  trainer_id: string;
+  weekday: number; // 0=Sun … 6=Sat
+  start_min: number; // minutes from midnight (Asia/Bangkok)
+  end_min: number;
+  created_at: string;
+}
+
+export type BookingStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show';
+
+export interface Booking {
+  id: string;
+  trainer_id: string;
+  dog_id: string | null;
+  starts_at: string;
+  ends_at: string;
+  status: BookingStatus;
+  title: string | null;
+  note: string | null;
+  location: string | null;
+  google_event_id: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** A booking joined with its dog + trainer names, for list views. */
+export type BookingWithRefs = Booking & {
+  dog: { id: string; name: string; photo_url: string | null } | null;
+  trainer: { id: string; display_name: string | null } | null;
+};
+
 export const STORAGE_BUCKET = 'dog-photos';

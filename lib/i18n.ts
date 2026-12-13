@@ -5,6 +5,7 @@ import * as health from './i18n/health';
 import * as admin from './i18n/admin';
 import * as games from './i18n/games';
 import * as misc from './i18n/misc';
+import * as schedule from './i18n/schedule';
 
 export type Locale = 'th' | 'en';
 export const LOCALES: Locale[] = ['th', 'en'];
@@ -139,8 +140,22 @@ const enBase: Dict = {
 
 // Merge the base dictionary with each namespace module. Namespace modules own
 // their own keys, so parallel work on different feature areas never collides.
-const th: Dict = { ...thBase, ...health.th, ...admin.th, ...games.th, ...misc.th };
-const en: Dict = { ...enBase, ...health.en, ...admin.en, ...games.en, ...misc.en };
+const th: Dict = {
+  ...thBase,
+  ...health.th,
+  ...admin.th,
+  ...games.th,
+  ...misc.th,
+  ...schedule.th,
+};
+const en: Dict = {
+  ...enBase,
+  ...health.en,
+  ...admin.en,
+  ...games.en,
+  ...misc.en,
+  ...schedule.en,
+};
 
 const TABLES: Record<Locale, Dict> = { th, en };
 

@@ -9,9 +9,14 @@ import {
   getClaims,
   getUpcomingVaccinations,
   getReferrals,
+  getTrainers,
+  getTrainerBookings,
 } from '@/lib/data';
 import { dogOwners } from '@/lib/types';
+import type { BookingWithRefs } from '@/lib/types';
+import { listEvents, googleConfigured, type BusyEvent } from '@/lib/google';
 import { getT } from '@/lib/i18n-server';
+import ScheduleManager from '@/components/admin/ScheduleManager';
 import AppHeader from '@/components/AppHeader';
 import SubmitButton from '@/components/SubmitButton';
 import ResetForm from '@/components/ResetForm';
@@ -34,12 +39,26 @@ import {
 } from './actions';
 import { redirect } from 'next/navigation';
 
-type Tab = 'users' | 'dogs' | 'guides' | 'vouchers' | 'referrals' | 'progress';
+type Tab =
+  | 'users'
+  | 'dogs'
+  | 'schedule'
+  | 'guides'
+  | 'vouchers'
+  | 'referrals'
+  | 'progress';
 
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: { tab?: Tab; dog?: string; saved?: string };
+  searchParams: {
+    tab?: Tab;
+    dog?: string;
+    saved?: string;
+    trainer?: string;
+    gc?: string;
+    booked?: string;
+  };
 }) {
   const profile = await requireProfile();
   if (!isStaff(profile)) redirect('/dashboard');
@@ -47,12 +66,46 @@ export default async function AdminPage({
   const t = getT();
   const tab: Tab = searchParams.tab ?? 'users';
   const saved = searchParams.saved === '1';
+  const booked = searchParams.booked === '1';
   const [profiles, dogs, upcomingVaccines] = await Promise.all([
     getAllProfiles(),
     getAllDogs(),
     getUpcomingVaccinations(31),
   ]);
   const owners = profiles.filter((p) => p.status !== 'blocked');
+
+  // Schedule tab data (fetched only when that tab is open).
+  let schedule: {
+    trainers: Awaited<ReturnType<typeof getTrainers>>;
+    selected: Awaited<ReturnType<typeof getTrainers>>[number] | null;
+    bookings: BookingWithRefs[];
+    googleEvents: BusyEvent[];
+  } | null = null;
+  if (tab === 'schedule') {
+    const trainers = await getTrainers();
+    const selected =
+      trainers.find((x) => x.id === searchParams.trainer) ?? trainers[0] ?? null;
+    let bookings: BookingWithRefs[] = [];
+    let googleEvents: BusyEvent[] = [];
+    if (selected) {
+      const now = new Date();
+      const fromIso = now.toISOString();
+      const toIso = new Date(now.getTime() + 30 * 86400000).toISOString();
+      bookings = await getTrainerBookings(selected.id, fromIso, toIso);
+      if (selected.settings?.google_refresh_token && googleConfigured()) {
+        const gTo = new Date(now.getTime() + 14 * 86400000).toISOString();
+        const evs = await listEvents(selected.settings, fromIso, gTo);
+        const ours = new Set(
+          bookings.map((b) => b.google_event_id).filter(Boolean) as string[],
+        );
+        googleEvents = evs.filter((e) => !ours.has(e.id));
+      }
+    }
+    schedule = { trainers, selected, bookings, googleEvents };
+  }
+  const dogChoices = [...dogs]
+    .sort((a, b) => Number(b.active_training) - Number(a.active_training))
+    .map((d) => ({ id: d.id, name: d.name }));
 
   return (
     <div className="min-h-dvh">
@@ -72,11 +125,17 @@ export default async function AdminPage({
             ✓ {t('admin.saved')}
           </p>
         )}
+        {booked && (
+          <p className="mb-4 rounded-xl border border-brand-green/25 bg-brand-green/10 px-4 py-2.5 text-sm text-brand-green">
+            ✓ {t('sched.booked')}
+          </p>
+        )}
 
         {/* Tabs */}
         <nav className="mb-6 flex flex-wrap gap-2">
           <TabLink tab="users" current={tab} label={t('admin.tabUsers')} />
           <TabLink tab="dogs" current={tab} label={t('admin.tabDogs')} />
+          <TabLink tab="schedule" current={tab} label={t('sched.tab')} />
           <TabLink tab="guides" current={tab} label={t('admin.tabGuides')} />
           <TabLink tab="vouchers" current={tab} label="Voucher" />
           <TabLink tab="referrals" current={tab} label={t('admin.tabReferrals')} />
@@ -157,6 +216,19 @@ export default async function AdminPage({
                 .map((dog) => <DogRow key={dog.id} dog={dog} owners={owners} />)
             )}
           </section>
+        )}
+
+        {tab === 'schedule' && schedule && (
+          <ScheduleManager
+            trainers={schedule.trainers}
+            selected={schedule.selected}
+            isSelf={schedule.selected?.id === profile.id}
+            googleReady={googleConfigured()}
+            dogs={dogChoices}
+            bookings={schedule.bookings}
+            googleEvents={schedule.googleEvents}
+            gc={searchParams.gc}
+          />
         )}
 
         {tab === 'guides' && <GuidesEditor />}

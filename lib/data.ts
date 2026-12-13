@@ -1,5 +1,7 @@
 import { createServiceClient } from '@/lib/supabase/service';
 import type {
+  Booking,
+  BookingWithRefs,
   Dog,
   DogInvite,
   DogLessonProgress,
@@ -8,6 +10,7 @@ import type {
   LessonProgressView,
   Profile,
   SessionPhoto,
+  TrainerSettings,
   Vaccination,
   VoucherCampaign,
   VoucherClaim,
@@ -369,4 +372,92 @@ export async function getClaims(): Promise<ClaimWithRefs[]> {
     )
     .order('created_at', { ascending: false });
   return (data as unknown as ClaimWithRefs[]) ?? [];
+}
+
+// --- Trainer schedule & bookings --------------------------------------------
+
+/** Staff who can take bookings (teachers + admins), with their settings joined. */
+export async function getTrainers(): Promise<
+  (Profile & { settings: TrainerSettings | null })[]
+> {
+  const supabase = createServiceClient();
+  const { data } = await supabase
+    .from('profiles')
+    .select('*')
+    .in('role', ['teacher', 'admin'])
+    .neq('status', 'blocked')
+    .order('display_name', { ascending: true });
+  const profiles = (data as Profile[]) ?? [];
+  if (profiles.length === 0) return [];
+
+  const { data: settings } = await supabase
+    .from('trainer_settings')
+    .select('*')
+    .in(
+      'profile_id',
+      profiles.map((p) => p.id),
+    );
+  const byId = new Map(
+    ((settings as TrainerSettings[]) ?? []).map((s) => [s.profile_id, s]),
+  );
+  return profiles.map((p) => ({ ...p, settings: byId.get(p.id) ?? null }));
+}
+
+export async function getTrainerSettings(
+  profileId: string,
+): Promise<TrainerSettings | null> {
+  const supabase = createServiceClient();
+  const { data } = await supabase
+    .from('trainer_settings')
+    .select('*')
+    .eq('profile_id', profileId)
+    .maybeSingle();
+  return (data as TrainerSettings) ?? null;
+}
+
+/** Bookings for a trainer within [fromIso, toIso), dog joined, soonest first. */
+export async function getTrainerBookings(
+  trainerId: string,
+  fromIso: string,
+  toIso: string,
+): Promise<BookingWithRefs[]> {
+  const supabase = createServiceClient();
+  const { data } = await supabase
+    .from('bookings')
+    .select(
+      '*, dog:dogs(id, name, photo_url), trainer:profiles!bookings_trainer_id_fkey(id, display_name)',
+    )
+    .eq('trainer_id', trainerId)
+    .gte('starts_at', fromIso)
+    .lt('starts_at', toIso)
+    .order('starts_at', { ascending: true });
+  return (data as unknown as BookingWithRefs[]) ?? [];
+}
+
+/** Upcoming (not cancelled) sessions for a set of dogs — owner dashboard. */
+export async function getUpcomingBookingsForDogs(
+  dogIds: string[],
+): Promise<BookingWithRefs[]> {
+  if (dogIds.length === 0) return [];
+  const supabase = createServiceClient();
+  const { data } = await supabase
+    .from('bookings')
+    .select(
+      '*, dog:dogs(id, name, photo_url), trainer:profiles!bookings_trainer_id_fkey(id, display_name)',
+    )
+    .in('dog_id', dogIds)
+    .gte('starts_at', new Date().toISOString())
+    .neq('status', 'cancelled')
+    .order('starts_at', { ascending: true });
+  return (data as unknown as BookingWithRefs[]) ?? [];
+}
+
+export async function getBookingById(id: string): Promise<Booking | null> {
+  const supabase = createServiceClient();
+  const { data } = await supabase
+    .from('bookings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  return (data as Booking) ?? null;
 }

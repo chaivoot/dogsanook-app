@@ -1,0 +1,317 @@
+import Link from 'next/link';
+import { getT, getLocale } from '@/lib/i18n-server';
+import {
+  fmtBangkokDate,
+  fmtBangkokRange,
+  fmtBangkokTime,
+  bangkokToday,
+} from '@/lib/time';
+import SubmitButton from '@/components/SubmitButton';
+import BookingActions from '@/components/admin/BookingActions';
+import { createBooking, saveTrainerSettings, disconnectGoogle } from '@/app/admin/schedule-actions';
+import type { BookingWithRefs, Profile, TrainerSettings } from '@/lib/types';
+import type { BusyEvent } from '@/lib/google';
+
+type TrainerWithSettings = Profile & { settings: TrainerSettings | null };
+
+const STATUS_TONE: Record<string, string> = {
+  scheduled: 'bg-brand-teal/15 text-brand-teal',
+  completed: 'bg-brand-green/15 text-brand-green',
+  cancelled: 'bg-black/10 text-brand-muted line-through',
+  no_show: 'bg-amber-500/15 text-amber-700',
+};
+
+export default function ScheduleManager({
+  trainers,
+  selected,
+  isSelf,
+  googleReady,
+  dogs,
+  bookings,
+  googleEvents,
+  gc,
+}: {
+  trainers: TrainerWithSettings[];
+  selected: TrainerWithSettings | null;
+  isSelf: boolean;
+  googleReady: boolean;
+  dogs: { id: string; name: string }[];
+  bookings: BookingWithRefs[];
+  googleEvents: BusyEvent[];
+  gc?: string;
+}) {
+  const t = getT();
+  const locale = getLocale();
+
+  if (trainers.length === 0) {
+    return <p className="text-sm text-brand-muted">{t('sched.noTrainers')}</p>;
+  }
+
+  const connected = !!selected?.settings?.google_refresh_token;
+  const slotDefault = selected?.settings?.slot_minutes ?? 60;
+
+  // gc status banner
+  const gcBanner: { msg: string; ok: boolean } | null = gc
+    ? gc === 'connected'
+      ? { msg: t('sched.google.connected'), ok: true }
+      : gc === 'disconnected'
+        ? { msg: t('sched.gc.disconnected'), ok: true }
+        : gc === 'not_configured'
+          ? { msg: t('sched.google.notConfigured'), ok: false }
+          : { msg: t(`sched.gc.${gc}`), ok: false }
+    : null;
+
+  return (
+    <section className="space-y-5">
+      {/* Trainer picker */}
+      <div className="flex flex-wrap gap-2">
+        {trainers.map((tr) => {
+          const active = selected?.id === tr.id;
+          return (
+            <Link
+              key={tr.id}
+              href={`/admin?tab=schedule&trainer=${tr.id}`}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                active
+                  ? 'bg-brand-gold text-brand-ink'
+                  : 'border border-black/10 text-brand-cream hover:bg-black/5'
+              }`}
+            >
+              {tr.display_name || tr.id.slice(0, 6)}
+              {tr.settings?.google_refresh_token ? ' ·🟢' : ''}
+            </Link>
+          );
+        })}
+      </div>
+
+      {!selected ? null : (
+        <>
+          {gcBanner && (
+            <p
+              className={`rounded-xl border px-4 py-2.5 text-sm ${
+                gcBanner.ok
+                  ? 'border-brand-green/25 bg-brand-green/10 text-brand-green'
+                  : 'border-amber-500/30 bg-amber-500/10 text-amber-700'
+              }`}
+            >
+              {gcBanner.msg}
+            </p>
+          )}
+
+          {/* Google connection */}
+          <div className="dark-card">
+            {connected ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-brand-green">
+                    🟢 {t('sched.google.connected')}
+                  </p>
+                  {selected.settings?.google_email && (
+                    <p className="text-xs text-brand-muted">
+                      {t('sched.google.connectedAs')} {selected.settings.google_email}
+                    </p>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  {isSelf && googleReady && (
+                    <Link href="/api/google/connect" className="btn-outline text-sm">
+                      {t('sched.google.reconnect')}
+                    </Link>
+                  )}
+                  <form action={disconnectGoogle}>
+                    <input type="hidden" name="profileId" value={selected.id} />
+                    <button
+                      type="submit"
+                      className="rounded-full border border-red-500/40 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-500/10"
+                    >
+                      {t('sched.google.disconnect')}
+                    </button>
+                  </form>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-brand-cream">
+                  {t('sched.google.notConnected')}
+                </p>
+                <p className="text-xs text-brand-muted">{t('sched.google.syncNote')}</p>
+                {!googleReady ? (
+                  <p className="text-xs text-amber-700">{t('sched.google.notConfigured')}</p>
+                ) : isSelf ? (
+                  <Link href="/api/google/connect" className="btn-gold mt-1 inline-block text-sm">
+                    {t('sched.google.connect')}
+                  </Link>
+                ) : (
+                  <p className="text-xs text-amber-700">{t('sched.google.onlySelf')}</p>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* New booking */}
+          <form action={createBooking} className="dark-card space-y-3">
+            <input type="hidden" name="trainerId" value={selected.id} />
+            <p className="text-sm font-semibold text-brand-cream">{t('sched.new')}</p>
+
+            <div>
+              <label className="label">{t('sched.dog')}</label>
+              <select name="dogId" defaultValue="" className="input">
+                <option value="">{t('sched.noDog')}</option>
+                {dogs.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div className="col-span-2">
+                <label className="label">{t('sched.date')}</label>
+                <input
+                  type="date"
+                  name="date"
+                  required
+                  defaultValue={bangkokToday()}
+                  min={bangkokToday()}
+                  className="input"
+                />
+              </div>
+              <div>
+                <label className="label">{t('sched.time')}</label>
+                <input type="time" name="time" required defaultValue="10:00" className="input" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="label">{t('sched.duration')}</label>
+                <input
+                  type="number"
+                  name="duration"
+                  min={15}
+                  max={480}
+                  step={15}
+                  defaultValue={slotDefault}
+                  className="input"
+                />
+              </div>
+              <div>
+                <label className="label">{t('sched.location')}</label>
+                <input name="location" className="input" placeholder={t('sched.location.ph')} />
+              </div>
+            </div>
+
+            <div>
+              <label className="label">{t('sched.title')}</label>
+              <input name="title" className="input" placeholder={t('sched.title.ph')} />
+            </div>
+            <div>
+              <label className="label">{t('sched.note')}</label>
+              <textarea name="note" rows={2} className="input" />
+            </div>
+
+            <SubmitButton pendingText={t('sched.creating')}>{t('sched.create')}</SubmitButton>
+          </form>
+
+          {/* Upcoming bookings */}
+          <div className="space-y-3">
+            <h3 className="text-lg font-bold text-brand-goldText">{t('sched.upcoming')}</h3>
+            {bookings.length === 0 ? (
+              <p className="text-sm text-brand-muted">{t('sched.none')}</p>
+            ) : (
+              bookings.map((b) => (
+                <div key={b.id} className="dark-card">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-brand-cream">
+                        {fmtBangkokDate(b.starts_at, locale)} ·{' '}
+                        {fmtBangkokRange(b.starts_at, b.ends_at, locale)}
+                      </p>
+                      <p className="text-sm text-brand-muted">
+                        {b.title || b.dog?.name || t('sched.noDog')}
+                        {b.location ? ` · ${b.location}` : ''}
+                      </p>
+                      {b.note && <p className="mt-1 text-xs text-brand-muted">{b.note}</p>}
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${STATUS_TONE[b.status] ?? ''}`}
+                      >
+                        {t(`sched.status.${b.status}`)}
+                      </span>
+                      {b.google_event_id && (
+                        <span className="text-[10px] text-brand-green">{t('sched.syncedBadge')}</span>
+                      )}
+                    </div>
+                  </div>
+                  <BookingActions bookingId={b.id} status={b.status} />
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Google busy (read-only, to avoid double-booking) */}
+          {connected && googleEvents.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold text-brand-muted">{t('sched.googleBusy')}</h3>
+              <ul className="space-y-1.5">
+                {googleEvents.map((e) => (
+                  <li
+                    key={e.id}
+                    className="rounded-xl border border-black/5 bg-brand-bgSoft px-3 py-2 text-xs text-brand-muted"
+                  >
+                    <span className="text-brand-cream">
+                      {fmtBangkokDate(e.start, locale)} {fmtBangkokTime(e.start, locale)}–
+                      {fmtBangkokTime(e.end, locale)}
+                    </span>{' '}
+                    · {e.summary || '—'}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Trainer settings */}
+          <details className="dark-card">
+            <summary className="cursor-pointer text-sm font-semibold text-brand-goldText">
+              {t('sched.settings')}
+            </summary>
+            <form action={saveTrainerSettings} className="mt-3 space-y-3">
+              <input type="hidden" name="profileId" value={selected.id} />
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="bookable"
+                  defaultChecked={selected.settings?.bookable ?? true}
+                />
+                <span className="text-sm text-brand-cream">{t('sched.bookable')}</span>
+              </label>
+              <div>
+                <label className="label">{t('sched.slotMinutes')}</label>
+                <input
+                  type="number"
+                  name="slot_minutes"
+                  min={15}
+                  max={480}
+                  step={15}
+                  defaultValue={slotDefault}
+                  className="input"
+                />
+              </div>
+              <div>
+                <label className="label">{t('sched.calendarId')}</label>
+                <input
+                  name="google_calendar_id"
+                  defaultValue={selected.settings?.google_calendar_id ?? 'primary'}
+                  className="input"
+                />
+              </div>
+              <SubmitButton pendingText={t('sched.saving')}>{t('sched.save')}</SubmitButton>
+            </form>
+          </details>
+        </>
+      )}
+    </section>
+  );
+}

@@ -26,6 +26,7 @@ import Legend from '@/components/games/Legend';
 import OwnerGameCard from '@/components/games/OwnerGameCard';
 import PhotoGallery from '@/components/games/PhotoGallery';
 import DeleteDogButton from '@/components/DeleteDogButton';
+import UpcomingSessions from '@/components/UpcomingSessions';
 import {
   addDog,
   updateDog,
@@ -178,6 +179,8 @@ async function TabContent({
           {dog.name}
         </h1>
 
+        <UpcomingSessions dogId={dog.id} />
+
         {!hasProgress && (
           <section className="rounded-card border border-brand-gold/25 bg-brand-gold/[.06] p-4 text-center">
             <p className="font-medium text-brand-cream">
@@ -229,6 +232,7 @@ async function TabContent({
   // default: info (health passport + change tracking)
   return (
     <div className="space-y-6">
+      <UpcomingSessions dogId={dog.id} />
       <HealthPassport dog={dog} weightLogs={weightLogs} vaccinations={vaccinations} />
       <GraphDashboard dog={dog} weightLogs={weightLogs} vaccinations={vaccinations} />
       <MediaConsentCard dog={dog} />
