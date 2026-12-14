@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { getT, getLocale } from '@/lib/i18n-server';
 import {
-  fmtBangkokDate,
   fmtBangkokRange,
   fmtBangkokTime,
   bangkokToday,
+  bangkokDateStr,
+  buildMonthGrid,
+  monthTitle,
+  shiftMonth,
 } from '@/lib/time';
 import SubmitButton from '@/components/SubmitButton';
 import BookingActions from '@/components/admin/BookingActions';
@@ -21,6 +24,13 @@ const STATUS_TONE: Record<string, string> = {
   no_show: 'bg-amber-500/15 text-amber-700',
 };
 
+const DOT_TONE: Record<string, string> = {
+  scheduled: 'bg-brand-teal',
+  completed: 'bg-brand-green',
+  cancelled: 'bg-black/25',
+  no_show: 'bg-amber-500',
+};
+
 export default function ScheduleManager({
   trainers,
   selected,
@@ -29,6 +39,9 @@ export default function ScheduleManager({
   dogs,
   bookings,
   googleEvents,
+  month,
+  selectedDay,
+  today,
   gc,
 }: {
   trainers: TrainerWithSettings[];
@@ -38,6 +51,9 @@ export default function ScheduleManager({
   dogs: { id: string; name: string }[];
   bookings: BookingWithRefs[];
   googleEvents: BusyEvent[];
+  month: string; // YYYY-MM
+  selectedDay: string; // YYYY-MM-DD
+  today: string; // YYYY-MM-DD
   gc?: string;
 }) {
   const t = getT();
@@ -49,8 +65,8 @@ export default function ScheduleManager({
 
   const connected = !!selected?.settings?.google_refresh_token;
   const slotDefault = selected?.settings?.slot_minutes ?? 60;
+  const base = `/admin?tab=schedule&trainer=${selected?.id ?? ''}`;
 
-  // gc status banner
   const gcBanner: { msg: string; ok: boolean } | null = gc
     ? gc === 'connected'
       ? { msg: t('sched.google.connected'), ok: true }
@@ -60,6 +76,35 @@ export default function ScheduleManager({
           ? { msg: t('sched.google.notConfigured'), ok: false }
           : { msg: t(`sched.gc.${gc}`), ok: false }
     : null;
+
+  // Group bookings + Google events by Bangkok day.
+  const grid = buildMonthGrid(month);
+  const byDay = new Map<string, BookingWithRefs[]>();
+  for (const b of bookings) {
+    const d = bangkokDateStr(b.starts_at);
+    (byDay.get(d) ?? byDay.set(d, []).get(d)!).push(b);
+  }
+  const eventsByDay = new Map<string, BusyEvent[]>();
+  for (const e of googleEvents) {
+    const d = bangkokDateStr(e.start);
+    (eventsByDay.get(d) ?? eventsByDay.set(d, []).get(d)!).push(e);
+  }
+  const dayBookings = (byDay.get(selectedDay) ?? []).sort((a, b) =>
+    a.starts_at.localeCompare(b.starts_at),
+  );
+  const dayEvents = (eventsByDay.get(selectedDay) ?? []).sort((a, b) =>
+    a.start.localeCompare(b.start),
+  );
+
+  const WD =
+    locale === 'en'
+      ? ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+      : ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+
+  const selectedTitle = new Date(`${selectedDay}T12:00:00Z`).toLocaleDateString(
+    locale === 'en' ? 'en-GB' : 'th-TH',
+    { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' },
+  );
 
   return (
     <section className="space-y-5">
@@ -148,6 +193,126 @@ export default function ScheduleManager({
             )}
           </div>
 
+          {/* Month calendar */}
+          <div className="dark-card">
+            <div className="mb-3 flex items-center justify-between">
+              <Link
+                href={`${base}&month=${shiftMonth(month, -1)}`}
+                className="rounded-full px-3 py-1 text-brand-cream hover:bg-black/5"
+                aria-label="previous month"
+              >
+                ‹
+              </Link>
+              <p className="text-sm font-bold text-brand-cream">{monthTitle(month, locale)}</p>
+              <Link
+                href={`${base}&month=${shiftMonth(month, 1)}`}
+                className="rounded-full px-3 py-1 text-brand-cream hover:bg-black/5"
+                aria-label="next month"
+              >
+                ›
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {WD.map((w, i) => (
+                <div key={i} className="pb-1 text-[11px] font-medium text-brand-muted">
+                  {w}
+                </div>
+              ))}
+              {grid.cells.map((c) => {
+                const items = byDay.get(c.date) ?? [];
+                const hasEvents = (eventsByDay.get(c.date)?.length ?? 0) > 0;
+                const isSel = c.date === selectedDay;
+                const isToday = c.date === today;
+                return (
+                  <Link
+                    key={c.date}
+                    href={`${base}&month=${month}&day=${c.date}`}
+                    className={`flex min-h-[44px] flex-col items-center rounded-lg px-0.5 py-1 text-xs transition ${
+                      isSel
+                        ? 'bg-brand-gold/25 ring-1 ring-brand-gold'
+                        : 'hover:bg-black/5'
+                    } ${c.inMonth ? 'text-brand-cream' : 'text-brand-muted/40'}`}
+                  >
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full ${
+                        isToday ? 'bg-brand-teal text-white' : ''
+                      }`}
+                    >
+                      {c.day}
+                    </span>
+                    <span className="mt-0.5 flex h-1.5 items-center gap-0.5">
+                      {items.slice(0, 3).map((b) => (
+                        <span
+                          key={b.id}
+                          className={`h-1.5 w-1.5 rounded-full ${DOT_TONE[b.status] ?? 'bg-brand-teal'}`}
+                        />
+                      ))}
+                      {items.length === 0 && hasEvents && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-brand-muted/40" />
+                      )}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Selected-day detail */}
+          <div className="space-y-3">
+            <h3 className="text-lg font-bold text-brand-goldText">
+              {selectedDay === today ? `${t('sched.today')} · ${selectedTitle}` : selectedTitle}
+            </h3>
+            {dayBookings.length === 0 ? (
+              <p className="text-sm text-brand-muted">{t('sched.noneDay')}</p>
+            ) : (
+              dayBookings.map((b) => (
+                <div key={b.id} className="dark-card">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-brand-cream">
+                        {fmtBangkokRange(b.starts_at, b.ends_at, locale)}
+                      </p>
+                      <p className="text-sm text-brand-muted">
+                        {b.title || b.dog?.name || t('sched.noDog')}
+                        {b.location ? ` · ${b.location}` : ''}
+                      </p>
+                      {b.note && <p className="mt-1 text-xs text-brand-muted">{b.note}</p>}
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${STATUS_TONE[b.status] ?? ''}`}
+                      >
+                        {t(`sched.status.${b.status}`)}
+                      </span>
+                      {b.google_event_id && (
+                        <span className="text-[10px] text-brand-green">{t('sched.syncedBadge')}</span>
+                      )}
+                    </div>
+                  </div>
+                  <BookingActions bookingId={b.id} status={b.status} />
+                </div>
+              ))
+            )}
+
+            {connected && dayEvents.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold text-brand-muted">{t('sched.googleBusy')}</p>
+                {dayEvents.map((e) => (
+                  <div
+                    key={e.id}
+                    className="rounded-xl border border-black/5 bg-brand-bgSoft px-3 py-2 text-xs text-brand-muted"
+                  >
+                    <span className="text-brand-cream">
+                      {fmtBangkokTime(e.start, locale)}–{fmtBangkokTime(e.end, locale)}
+                    </span>{' '}
+                    · {e.summary || '—'}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* New booking */}
           <form action={createBooking} className="dark-card space-y-3">
             <input type="hidden" name="trainerId" value={selected.id} />
@@ -172,7 +337,7 @@ export default function ScheduleManager({
                   type="date"
                   name="date"
                   required
-                  defaultValue={bangkokToday()}
+                  defaultValue={selectedDay >= today ? selectedDay : bangkokToday()}
                   min={bangkokToday()}
                   className="input"
                 />
@@ -213,64 +378,6 @@ export default function ScheduleManager({
 
             <SubmitButton pendingText={t('sched.creating')}>{t('sched.create')}</SubmitButton>
           </form>
-
-          {/* Upcoming bookings */}
-          <div className="space-y-3">
-            <h3 className="text-lg font-bold text-brand-goldText">{t('sched.upcoming')}</h3>
-            {bookings.length === 0 ? (
-              <p className="text-sm text-brand-muted">{t('sched.none')}</p>
-            ) : (
-              bookings.map((b) => (
-                <div key={b.id} className="dark-card">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-brand-cream">
-                        {fmtBangkokDate(b.starts_at, locale)} ·{' '}
-                        {fmtBangkokRange(b.starts_at, b.ends_at, locale)}
-                      </p>
-                      <p className="text-sm text-brand-muted">
-                        {b.title || b.dog?.name || t('sched.noDog')}
-                        {b.location ? ` · ${b.location}` : ''}
-                      </p>
-                      {b.note && <p className="mt-1 text-xs text-brand-muted">{b.note}</p>}
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${STATUS_TONE[b.status] ?? ''}`}
-                      >
-                        {t(`sched.status.${b.status}`)}
-                      </span>
-                      {b.google_event_id && (
-                        <span className="text-[10px] text-brand-green">{t('sched.syncedBadge')}</span>
-                      )}
-                    </div>
-                  </div>
-                  <BookingActions bookingId={b.id} status={b.status} />
-                </div>
-              ))
-            )}
-          </div>
-
-          {/* Google busy (read-only, to avoid double-booking) */}
-          {connected && googleEvents.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-brand-muted">{t('sched.googleBusy')}</h3>
-              <ul className="space-y-1.5">
-                {googleEvents.map((e) => (
-                  <li
-                    key={e.id}
-                    className="rounded-xl border border-black/5 bg-brand-bgSoft px-3 py-2 text-xs text-brand-muted"
-                  >
-                    <span className="text-brand-cream">
-                      {fmtBangkokDate(e.start, locale)} {fmtBangkokTime(e.start, locale)}–
-                      {fmtBangkokTime(e.end, locale)}
-                    </span>{' '}
-                    · {e.summary || '—'}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
 
           {/* Trainer settings */}
           <details className="dark-card">

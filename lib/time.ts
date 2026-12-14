@@ -59,3 +59,57 @@ export function bangkokToday(): string {
   // en-CA gives ISO-style YYYY-MM-DD.
   return new Date().toLocaleDateString('en-CA', { timeZone: TZ });
 }
+
+/** The Bangkok calendar date (YYYY-MM-DD) that a UTC timestamp falls on. */
+export function bangkokDateStr(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ });
+}
+
+/** Current Bangkok month as YYYY-MM. */
+export function bangkokMonth(): string {
+  return bangkokToday().slice(0, 7);
+}
+
+/** Shift a YYYY-MM month by whole months (e.g. -1, +1). */
+export function shiftMonth(ym: string, delta: number): string {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/** "ธันวาคม 2569" / "December 2026" — month + year title. */
+export function monthTitle(ym: string, locale = 'th'): string {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(intlLocale(locale), {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export interface MonthGrid {
+  /** 42 cells (6 weeks), Sunday-first, covering the whole month. */
+  cells: { date: string; day: number; inMonth: boolean }[];
+  /** UTC range covering the whole grid, for one bookings/events query. */
+  startIso: string;
+  endIso: string;
+}
+
+/** Build a 6-week calendar grid for a YYYY-MM month (Bangkok dates). */
+export function buildMonthGrid(ym: string): MonthGrid {
+  const [y, m] = ym.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const gridStart = new Date(first);
+  gridStart.setUTCDate(1 - first.getUTCDay()); // back up to Sunday
+  const cells: MonthGrid['cells'] = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(gridStart);
+    d.setUTCDate(gridStart.getUTCDate() + i);
+    const date = d.toISOString().slice(0, 10);
+    cells.push({ date, day: d.getUTCDate(), inMonth: d.getUTCMonth() === m - 1 });
+  }
+  const startIso = new Date(`${cells[0].date}T00:00:00${TZ_OFFSET}`).toISOString();
+  const afterLast = new Date(`${cells[41].date}T00:00:00${TZ_OFFSET}`);
+  afterLast.setUTCDate(afterLast.getUTCDate() + 1);
+  return { cells, startIso, endIso: afterLast.toISOString() };
+}

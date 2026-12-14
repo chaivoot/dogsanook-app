@@ -47,6 +47,8 @@ export const th: Record<string, string> = {
   // lists
   'sched.upcoming': 'นัดที่จะถึง',
   'sched.none': 'ยังไม่มีนัดในช่วงนี้',
+  'sched.noneDay': 'วันนี้ยังไม่มีนัด',
+  'sched.today': 'วันนี้',
   'sched.googleBusy': 'นัดอื่นใน Google (กันชนเวลา)',
   'sched.syncedBadge': 'ซิงก์ Google ✓',
 
@@ -121,6 +123,8 @@ export const en: Record<string, string> = {
 
   'sched.upcoming': 'Upcoming sessions',
   'sched.none': 'No sessions in this range',
+  'sched.noneDay': 'No sessions this day',
+  'sched.today': 'Today',
   'sched.googleBusy': 'Other Google events (to avoid clashes)',
   'sched.syncedBadge': 'Synced ✓',
 

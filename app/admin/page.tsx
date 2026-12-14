@@ -15,6 +15,7 @@ import {
 import { dogOwners } from '@/lib/types';
 import type { BookingWithRefs } from '@/lib/types';
 import { listEvents, googleConfigured, type BusyEvent } from '@/lib/google';
+import { buildMonthGrid, bangkokMonth, bangkokToday } from '@/lib/time';
 import { getT } from '@/lib/i18n-server';
 import ScheduleManager from '@/components/admin/ScheduleManager';
 import AppHeader from '@/components/AppHeader';
@@ -58,6 +59,8 @@ export default async function AdminPage({
     trainer?: string;
     gc?: string;
     booked?: string;
+    month?: string;
+    day?: string;
   };
 }) {
   const profile = await requireProfile();
@@ -80,28 +83,42 @@ export default async function AdminPage({
     selected: Awaited<ReturnType<typeof getTrainers>>[number] | null;
     bookings: BookingWithRefs[];
     googleEvents: BusyEvent[];
+    month: string;
+    selectedDay: string;
+    today: string;
   } | null = null;
   if (tab === 'schedule') {
     const trainers = await getTrainers();
     const selected =
       trainers.find((x) => x.id === searchParams.trainer) ?? trainers[0] ?? null;
+    const month =
+      searchParams.month && /^\d{4}-\d{2}$/.test(searchParams.month)
+        ? searchParams.month
+        : bangkokMonth();
+    const today = bangkokToday();
+    const dayValid =
+      !!searchParams.day &&
+      /^\d{4}-\d{2}-\d{2}$/.test(searchParams.day) &&
+      searchParams.day.startsWith(month);
+    const selectedDay = dayValid
+      ? searchParams.day!
+      : today.startsWith(month)
+        ? today
+        : `${month}-01`;
+    const grid = buildMonthGrid(month);
     let bookings: BookingWithRefs[] = [];
     let googleEvents: BusyEvent[] = [];
     if (selected) {
-      const now = new Date();
-      const fromIso = now.toISOString();
-      const toIso = new Date(now.getTime() + 30 * 86400000).toISOString();
-      bookings = await getTrainerBookings(selected.id, fromIso, toIso);
+      bookings = await getTrainerBookings(selected.id, grid.startIso, grid.endIso);
       if (selected.settings?.google_refresh_token && googleConfigured()) {
-        const gTo = new Date(now.getTime() + 14 * 86400000).toISOString();
-        const evs = await listEvents(selected.settings, fromIso, gTo);
+        const evs = await listEvents(selected.settings, grid.startIso, grid.endIso);
         const ours = new Set(
           bookings.map((b) => b.google_event_id).filter(Boolean) as string[],
         );
         googleEvents = evs.filter((e) => !ours.has(e.id));
       }
     }
-    schedule = { trainers, selected, bookings, googleEvents };
+    schedule = { trainers, selected, bookings, googleEvents, month, selectedDay, today };
   }
   const dogChoices = [...dogs]
     .sort((a, b) => Number(b.active_training) - Number(a.active_training))
@@ -227,6 +244,9 @@ export default async function AdminPage({
             dogs={dogChoices}
             bookings={schedule.bookings}
             googleEvents={schedule.googleEvents}
+            month={schedule.month}
+            selectedDay={schedule.selectedDay}
+            today={schedule.today}
             gc={searchParams.gc}
           />
         )}
