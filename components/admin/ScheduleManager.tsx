@@ -24,12 +24,33 @@ const STATUS_TONE: Record<string, string> = {
   no_show: 'bg-amber-500/15 text-amber-700',
 };
 
-const DOT_TONE: Record<string, string> = {
-  scheduled: 'bg-brand-teal',
-  completed: 'bg-brand-green',
-  cancelled: 'bg-black/25',
-  no_show: 'bg-amber-500',
-};
+// A distinct colour per dog (stable by id), so sessions are easy to tell apart
+// on the calendar. No greys. Classes are literal so Tailwind keeps them.
+const DOG_COLORS = [
+  'bg-teal-600',
+  'bg-emerald-600',
+  'bg-indigo-500',
+  'bg-rose-500',
+  'bg-amber-600',
+  'bg-sky-600',
+  'bg-fuchsia-600',
+  'bg-lime-700',
+  'bg-orange-600',
+  'bg-violet-600',
+];
+
+function dogColor(b: BookingWithRefs): string {
+  const key = b.dog?.id || b.title || b.id;
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return DOG_COLORS[h % DOG_COLORS.length];
+}
+
+function chipStateClass(status: string): string {
+  if (status === 'cancelled') return 'line-through opacity-60';
+  if (status === 'no_show') return 'opacity-70';
+  return '';
+}
 
 export default function ScheduleManager({
   trainers,
@@ -220,36 +241,40 @@ export default function ScheduleManager({
                 </div>
               ))}
               {grid.cells.map((c) => {
-                const items = byDay.get(c.date) ?? [];
-                const hasEvents = (eventsByDay.get(c.date)?.length ?? 0) > 0;
+                const items = (byDay.get(c.date) ?? [])
+                  .slice()
+                  .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
                 const isSel = c.date === selectedDay;
                 const isToday = c.date === today;
                 return (
                   <Link
                     key={c.date}
                     href={`${base}&month=${month}&day=${c.date}`}
-                    className={`flex min-h-[44px] flex-col items-center rounded-lg px-0.5 py-1 text-xs transition ${
-                      isSel
-                        ? 'bg-brand-gold/25 ring-1 ring-brand-gold'
-                        : 'hover:bg-black/5'
-                    } ${c.inMonth ? 'text-brand-cream' : 'text-brand-muted/40'}`}
+                    className={`flex min-h-[64px] flex-col rounded-lg p-0.5 text-left transition ${
+                      isSel ? 'bg-brand-gold/20 ring-1 ring-brand-gold' : 'hover:bg-black/5'
+                    } ${c.inMonth ? '' : 'opacity-40'}`}
                   >
                     <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-full ${
-                        isToday ? 'bg-brand-teal text-white' : ''
+                      className={`mb-0.5 flex h-4 w-4 items-center justify-center self-start rounded-full text-[11px] ${
+                        isToday ? 'bg-brand-teal font-bold text-white' : 'text-brand-cream'
                       }`}
                     >
                       {c.day}
                     </span>
-                    <span className="mt-0.5 flex h-1.5 items-center gap-0.5">
+                    <span className="flex flex-col gap-0.5">
                       {items.slice(0, 3).map((b) => (
                         <span
                           key={b.id}
-                          className={`h-1.5 w-1.5 rounded-full ${DOT_TONE[b.status] ?? 'bg-brand-teal'}`}
-                        />
+                          className={`truncate rounded px-1 py-[1px] text-[9px] leading-tight text-white ${dogColor(b)} ${chipStateClass(b.status)}`}
+                        >
+                          {fmtBangkokTime(b.starts_at, locale)}{' '}
+                          {b.dog?.name || b.title || '—'}
+                        </span>
                       ))}
-                      {items.length === 0 && hasEvents && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-brand-muted/40" />
+                      {items.length > 3 && (
+                        <span className="px-1 text-[9px] text-brand-muted">
+                          +{items.length - 3}
+                        </span>
                       )}
                     </span>
                   </Link>
@@ -270,7 +295,8 @@ export default function ScheduleManager({
                 <div key={b.id} className="dark-card">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-brand-cream">
+                      <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-cream">
+                        <span className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${dogColor(b)}`} />
                         {fmtBangkokRange(b.starts_at, b.ends_at, locale)}
                       </p>
                       <p className="text-sm text-brand-muted">
