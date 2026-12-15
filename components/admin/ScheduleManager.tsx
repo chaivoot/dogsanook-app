@@ -241,9 +241,16 @@ export default function ScheduleManager({
                 </div>
               ))}
               {grid.cells.map((c) => {
-                const items = (byDay.get(c.date) ?? [])
+                const dayB = (byDay.get(c.date) ?? [])
                   .slice()
                   .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+                const dayE = (eventsByDay.get(c.date) ?? [])
+                  .slice()
+                  .sort((a, b) => a.start.localeCompare(b.start));
+                const shownB = dayB.slice(0, 3);
+                const shownE = dayE.slice(0, Math.max(0, 3 - shownB.length));
+                const overflow =
+                  dayB.length - shownB.length + (dayE.length - shownE.length);
                 const isSel = c.date === selectedDay;
                 const isToday = c.date === today;
                 return (
@@ -262,7 +269,7 @@ export default function ScheduleManager({
                       {c.day}
                     </span>
                     <span className="flex flex-col gap-0.5">
-                      {items.slice(0, 3).map((b) => (
+                      {shownB.map((b) => (
                         <span
                           key={b.id}
                           className={`truncate rounded px-1 py-[1px] text-[9px] leading-tight text-white ${dogColor(b)} ${chipStateClass(b.status)}`}
@@ -271,10 +278,17 @@ export default function ScheduleManager({
                           {b.dog?.name || b.title || '—'}
                         </span>
                       ))}
-                      {items.length > 3 && (
-                        <span className="px-1 text-[9px] text-brand-muted">
-                          +{items.length - 3}
+                      {shownE.map((e) => (
+                        <span
+                          key={e.id}
+                          className="truncate rounded border border-brand-mutedInk/50 px-1 py-[1px] text-[9px] leading-tight text-brand-mutedInk"
+                        >
+                          {e.allDay ? '📅' : fmtBangkokTime(e.start, locale)}{' '}
+                          {e.summary || '—'}
                         </span>
+                      ))}
+                      {overflow > 0 && (
+                        <span className="px-1 text-[9px] text-brand-muted">+{overflow}</span>
                       )}
                     </span>
                   </Link>
@@ -330,7 +344,9 @@ export default function ScheduleManager({
                     className="rounded-xl border border-black/5 bg-brand-bgSoft px-3 py-2 text-xs text-brand-muted"
                   >
                     <span className="text-brand-cream">
-                      {fmtBangkokTime(e.start, locale)}–{fmtBangkokTime(e.end, locale)}
+                      {e.allDay
+                        ? t('sched.allDay')
+                        : `${fmtBangkokTime(e.start, locale)}–${fmtBangkokTime(e.end, locale)}`}
                     </span>{' '}
                     · {e.summary || '—'}
                   </div>

@@ -10,7 +10,7 @@
 // calendars the trainer can access. (We use events.list instead of freeBusy so
 // this single, least-scary scope is all the consent screen asks for.)
 
-import { TZ } from '@/lib/time';
+import { TZ, TZ_OFFSET } from '@/lib/time';
 
 export const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -26,6 +26,7 @@ export interface BusyEvent {
   summary: string | null;
   start: string; // ISO (UTC)
   end: string; // ISO (UTC)
+  allDay?: boolean;
 }
 
 export function googleConfigured(): boolean {
@@ -171,13 +172,20 @@ export async function listEvents(
     }[];
   };
   return (json.items ?? [])
-    .filter((e) => e.status !== 'cancelled' && e.start?.dateTime && e.end?.dateTime)
-    .map((e) => ({
-      id: e.id,
-      summary: e.summary ?? null,
-      start: new Date(e.start!.dateTime!).toISOString(),
-      end: new Date(e.end!.dateTime!).toISOString(),
-    }));
+    .filter((e) => e.status !== 'cancelled' && (e.start?.dateTime || e.start?.date))
+    .map((e) => {
+      const allDay = !e.start?.dateTime;
+      const startRaw = e.start?.dateTime ?? `${e.start!.date}T00:00:00${TZ_OFFSET}`;
+      const endRaw =
+        e.end?.dateTime ?? `${e.end?.date ?? e.start!.date}T00:00:00${TZ_OFFSET}`;
+      return {
+        id: e.id,
+        summary: e.summary ?? null,
+        start: new Date(startRaw).toISOString(),
+        end: new Date(endRaw).toISOString(),
+        allDay,
+      };
+    });
 }
 
 interface EventInput {

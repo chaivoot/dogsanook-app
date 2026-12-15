@@ -51,6 +51,7 @@ export const th: Record<string, string> = {
   'sched.noneDay': 'วันนี้ยังไม่มีนัด',
   'sched.today': 'วันนี้',
   'sched.googleBusy': 'นัดอื่นใน Google (กันชนเวลา)',
+  'sched.allDay': 'ทั้งวัน',
   'sched.syncedBadge': 'ซิงก์ Google ✓',
 
   // actions
@@ -128,6 +129,7 @@ export const en: Record<string, string> = {
   'sched.noneDay': 'No sessions this day',
   'sched.today': 'Today',
   'sched.googleBusy': 'Other Google events (to avoid clashes)',
+  'sched.allDay': 'All day',
   'sched.syncedBadge': 'Synced ✓',
 
   'sched.complete': 'Done',
