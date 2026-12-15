@@ -59,6 +59,7 @@ export default async function AdminPage({
     trainer?: string;
     gc?: string;
     booked?: string;
+    bookerr?: string;
     month?: string;
     day?: string;
   };
@@ -145,6 +146,11 @@ export default async function AdminPage({
         {booked && (
           <p className="mb-4 rounded-xl border border-brand-green/25 bg-brand-green/10 px-4 py-2.5 text-sm text-brand-green">
             ✓ {t('sched.booked')}
+          </p>
+        )}
+        {searchParams.bookerr === '1' && (
+          <p className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-700">
+            {t('sched.bookErr')}
           </p>
         )}
 

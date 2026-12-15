@@ -415,6 +415,31 @@ export async function getTrainerSettings(
   return (data as TrainerSettings) ?? null;
 }
 
+/** Attach trainer {id, display_name} to booking rows via a separate lookup,
+ *  avoiding a fragile two-FK-to-profiles embed (trainer_id + created_by). */
+async function attachTrainers(
+  supabase: ReturnType<typeof createServiceClient>,
+  rows: (Booking & { dog: BookingWithRefs['dog'] })[],
+): Promise<BookingWithRefs[]> {
+  const ids = [...new Set(rows.map((r) => r.trainer_id))];
+  const names = new Map<string, string | null>();
+  if (ids.length > 0) {
+    const { data } = await supabase
+      .from('profiles')
+      .select('id, display_name')
+      .in('id', ids);
+    for (const p of (data as { id: string; display_name: string | null }[]) ?? []) {
+      names.set(p.id, p.display_name);
+    }
+  }
+  return rows.map((r) => ({
+    ...r,
+    trainer: names.has(r.trainer_id)
+      ? { id: r.trainer_id, display_name: names.get(r.trainer_id) ?? null }
+      : null,
+  }));
+}
+
 /** Bookings for a trainer within [fromIso, toIso), dog joined, soonest first. */
 export async function getTrainerBookings(
   trainerId: string,
@@ -422,16 +447,16 @@ export async function getTrainerBookings(
   toIso: string,
 ): Promise<BookingWithRefs[]> {
   const supabase = createServiceClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('bookings')
-    .select(
-      '*, dog:dogs(id, name, photo_url), trainer:profiles!bookings_trainer_id_fkey(id, display_name)',
-    )
+    .select('*, dog:dogs(id, name, photo_url)')
     .eq('trainer_id', trainerId)
     .gte('starts_at', fromIso)
     .lt('starts_at', toIso)
     .order('starts_at', { ascending: true });
-  return (data as unknown as BookingWithRefs[]) ?? [];
+  if (error) console.error('[getTrainerBookings]', error);
+  const rows = (data as unknown as (Booking & { dog: BookingWithRefs['dog'] })[]) ?? [];
+  return attachTrainers(supabase, rows);
 }
 
 /** Upcoming (not cancelled) sessions for a set of dogs — owner dashboard. */
@@ -440,16 +465,16 @@ export async function getUpcomingBookingsForDogs(
 ): Promise<BookingWithRefs[]> {
   if (dogIds.length === 0) return [];
   const supabase = createServiceClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('bookings')
-    .select(
-      '*, dog:dogs(id, name, photo_url), trainer:profiles!bookings_trainer_id_fkey(id, display_name)',
-    )
+    .select('*, dog:dogs(id, name, photo_url)')
     .in('dog_id', dogIds)
     .gte('starts_at', new Date().toISOString())
     .neq('status', 'cancelled')
     .order('starts_at', { ascending: true });
-  return (data as unknown as BookingWithRefs[]) ?? [];
+  if (error) console.error('[getUpcomingBookingsForDogs]', error);
+  const rows = (data as unknown as (Booking & { dog: BookingWithRefs['dog'] })[]) ?? [];
+  return attachTrainers(supabase, rows);
 }
 
 export async function getBookingById(id: string): Promise<Booking | null> {

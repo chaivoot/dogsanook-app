@@ -95,7 +95,7 @@ export async function createBooking(formData: FormData) {
   const location = String(formData.get('location') ?? '').trim() || null;
 
   const admin = createServiceClient();
-  const { data: created } = await admin
+  const { data: created, error } = await admin
     .from('bookings')
     .insert({
       trainer_id: trainerId,
@@ -109,7 +109,10 @@ export async function createBooking(formData: FormData) {
     })
     .select('id')
     .single();
-  if (!created) return;
+  if (error || !created) {
+    console.error('[createBooking] insert failed:', error);
+    redirect(`/admin?tab=schedule&trainer=${trainerId}&bookerr=1`);
+  }
 
   // Mirror to the trainer's Google Calendar (best-effort; never blocks booking).
   const settings = await getTrainerSettings(trainerId);

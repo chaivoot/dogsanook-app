@@ -43,6 +43,7 @@ export const th: Record<string, string> = {
   'sched.create': 'ลงนัด',
   'sched.creating': 'กำลังลงนัด…',
   'sched.booked': 'ลงนัดเรียบร้อย',
+  'sched.bookErr': 'ลงนัดไม่สำเร็จ — ลองใหม่ หรือเช็กว่ารัน migration ตารางฝึกแล้ว',
 
   // lists
   'sched.upcoming': 'นัดที่จะถึง',
@@ -120,6 +121,7 @@ export const en: Record<string, string> = {
   'sched.create': 'Book',
   'sched.creating': 'Booking…',
   'sched.booked': 'Booking created',
+  'sched.bookErr': 'Booking failed — try again, or check the schedule migration has been run',
 
   'sched.upcoming': 'Upcoming sessions',
   'sched.none': 'No sessions in this range',
