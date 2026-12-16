@@ -55,6 +55,7 @@ export const th: Record<string, string> = {
   'sched.syncedBadge': 'ซิงก์ Google ✓',
 
   // actions
+  'sched.edit': 'แก้ไขนัด',
   'sched.complete': 'เสร็จแล้ว',
   'sched.noShow': 'ไม่มา',
   'sched.cancel': 'ยกเลิกนัด',
@@ -132,6 +133,7 @@ export const en: Record<string, string> = {
   'sched.allDay': 'All day',
   'sched.syncedBadge': 'Synced ✓',
 
+  'sched.edit': 'Edit',
   'sched.complete': 'Done',
   'sched.noShow': 'No-show',
   'sched.cancel': 'Cancel booking',

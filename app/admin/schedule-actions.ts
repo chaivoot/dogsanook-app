@@ -5,8 +5,8 @@ import { redirect } from 'next/navigation';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getCurrentProfile, isStaff } from '@/lib/auth';
 import { getTrainerSettings, getBookingById } from '@/lib/data';
-import { bangkokToUtcISO, addMinutesISO } from '@/lib/time';
-import { insertEvent, deleteEvent } from '@/lib/google';
+import { bangkokToUtcISO, addMinutesISO, diffMinutes, bangkokDateStr } from '@/lib/time';
+import { insertEvent, deleteEvent, patchEvent } from '@/lib/google';
 import type { BookingStatus, TrainerSettings } from '@/lib/types';
 
 async function staff() {
@@ -132,6 +132,72 @@ export async function createBooking(formData: FormData) {
 
   revalidatePath('/admin');
   redirect(`/admin?tab=schedule&trainer=${trainerId}&booked=1`);
+}
+
+export async function updateBooking(formData: FormData) {
+  const me = await staff();
+  if (!me) return;
+  const id = String(formData.get('bookingId') ?? '');
+  const existing = await getBookingById(id);
+  if (!existing) return;
+
+  const dogId = String(formData.get('dogId') ?? '').trim() || null;
+  const date = String(formData.get('date') ?? '').trim();
+  const time = String(formData.get('time') ?? '').trim();
+  const startsAt = bangkokToUtcISO(date, time);
+  if (!startsAt) {
+    redirect(`/admin?tab=schedule&trainer=${existing.trainer_id}&bookerr=1`);
+  }
+
+  const durRaw = Number(formData.get('duration'));
+  const duration =
+    Number.isFinite(durRaw) && durRaw >= 15 && durRaw <= 480
+      ? Math.round(durRaw)
+      : diffMinutes(existing.starts_at, existing.ends_at) || 60;
+  const endsAt = addMinutesISO(startsAt, duration);
+
+  const title = String(formData.get('title') ?? '').trim() || null;
+  const note = String(formData.get('note') ?? '').trim() || null;
+  const location = String(formData.get('location') ?? '').trim() || null;
+
+  const admin = createServiceClient();
+  await admin
+    .from('bookings')
+    .update({
+      dog_id: dogId,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      title,
+      note,
+      location,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id);
+
+  // Keep the mirrored Google event in sync.
+  const settings = await getTrainerSettings(existing.trainer_id);
+  if (settings?.google_refresh_token) {
+    const name = await dogName(dogId);
+    const payload = {
+      summary: eventSummary(name, title),
+      description: note ?? undefined,
+      location: location ?? undefined,
+      startIso: startsAt,
+      endIso: endsAt,
+    };
+    if (existing.google_event_id) {
+      await patchEvent(settings as TrainerSettings, existing.google_event_id, payload);
+    } else {
+      const eventId = await insertEvent(settings as TrainerSettings, payload);
+      if (eventId) await admin.from('bookings').update({ google_event_id: eventId }).eq('id', id);
+    }
+  }
+
+  revalidatePath('/admin');
+  const day = bangkokDateStr(startsAt);
+  redirect(
+    `/admin?tab=schedule&trainer=${existing.trainer_id}&month=${day.slice(0, 7)}&day=${day}&saved=1`,
+  );
 }
 
 export async function setBookingStatus(formData: FormData) {

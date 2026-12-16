@@ -5,13 +5,19 @@ import {
   fmtBangkokTime,
   bangkokToday,
   bangkokDateStr,
+  diffMinutes,
   buildMonthGrid,
   monthTitle,
   shiftMonth,
 } from '@/lib/time';
 import SubmitButton from '@/components/SubmitButton';
 import BookingActions from '@/components/admin/BookingActions';
-import { createBooking, saveTrainerSettings, disconnectGoogle } from '@/app/admin/schedule-actions';
+import {
+  createBooking,
+  updateBooking,
+  saveTrainerSettings,
+  disconnectGoogle,
+} from '@/app/admin/schedule-actions';
 import type { BookingWithRefs, Profile, TrainerSettings } from '@/lib/types';
 import type { BusyEvent } from '@/lib/google';
 
@@ -331,6 +337,86 @@ export default function ScheduleManager({
                     </div>
                   </div>
                   <BookingActions bookingId={b.id} status={b.status} />
+
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-xs font-medium text-brand-goldText">
+                      {t('sched.edit')}
+                    </summary>
+                    <form action={updateBooking} className="mt-2 space-y-2">
+                      <input type="hidden" name="bookingId" value={b.id} />
+                      <div>
+                        <label className="label">{t('sched.dog')}</label>
+                        <select name="dogId" defaultValue={b.dog?.id ?? ''} className="input">
+                          <option value="">{t('sched.noDog')}</option>
+                          {dogs.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="col-span-2">
+                          <label className="label">{t('sched.date')}</label>
+                          <input
+                            type="date"
+                            name="date"
+                            required
+                            defaultValue={bangkokDateStr(b.starts_at)}
+                            className="input"
+                          />
+                        </div>
+                        <div>
+                          <label className="label">{t('sched.time')}</label>
+                          <input
+                            type="time"
+                            name="time"
+                            required
+                            defaultValue={fmtBangkokTime(b.starts_at, 'en')}
+                            className="input"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="label">{t('sched.duration')}</label>
+                          <input
+                            type="number"
+                            name="duration"
+                            min={15}
+                            max={480}
+                            step={15}
+                            defaultValue={diffMinutes(b.starts_at, b.ends_at)}
+                            className="input"
+                          />
+                        </div>
+                        <div>
+                          <label className="label">{t('sched.location')}</label>
+                          <input
+                            name="location"
+                            defaultValue={b.location ?? ''}
+                            className="input"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="label">{t('sched.title')}</label>
+                        <input name="title" defaultValue={b.title ?? ''} className="input" />
+                      </div>
+                      <div>
+                        <label className="label">{t('sched.note')}</label>
+                        <textarea
+                          name="note"
+                          rows={2}
+                          defaultValue={b.note ?? ''}
+                          className="input"
+                        />
+                      </div>
+                      <SubmitButton pendingText={t('sched.saving')}>
+                        {t('sched.save')}
+                      </SubmitButton>
+                    </form>
+                  </details>
                 </div>
               ))
             )}
