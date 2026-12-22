@@ -1,6 +1,7 @@
 import type { Profile } from '@/lib/types';
 import { setUserRole, setUserStatus } from '@/app/admin/actions';
-import { getT } from '@/lib/i18n-server';
+import { getT, getLocale } from '@/lib/i18n-server';
+import { fmtBangkokDateShort } from '@/lib/time';
 
 const statusStyle: Record<Profile['status'], string> = {
   pending: 'bg-brand-gold/15 text-brand-goldText',
@@ -22,6 +23,7 @@ export default function UserRow({
   isSelf?: boolean;
 }) {
   const t = getT();
+  const locale = getLocale();
   return (
     <div className="dark-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -45,6 +47,9 @@ export default function UserRow({
             LINE: {profile.line_user_id}
           </p>
         )}
+        <p className="mt-0.5 text-xs text-brand-muted">
+          {t('admin.addedOn')} {fmtBangkokDateShort(profile.created_at, locale)}
+        </p>
       </div>
 
       {isSelf ? (

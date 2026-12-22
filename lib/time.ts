@@ -39,6 +39,16 @@ export function fmtBangkokDate(iso: string, locale = 'th'): string {
   });
 }
 
+/** "15 ธ.ค. 2569" / "15 Dec 2026" — short date (no weekday), Bangkok time. */
+export function fmtBangkokDateShort(iso: string, locale = 'th'): string {
+  return new Date(iso).toLocaleDateString(intlLocale(locale), {
+    timeZone: TZ,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 /** "14:30" — time of day in Bangkok. */
 export function fmtBangkokTime(iso: string, locale = 'th'): string {
   return new Date(iso).toLocaleTimeString(intlLocale(locale), {

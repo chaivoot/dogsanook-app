@@ -10,6 +10,7 @@ export const th: Record<string, string> = {
   'admin.unknownBreed': 'ไม่ระบุพันธุ์',
   'admin.noOwner': 'ยังไม่มีเจ้าของ',
   'admin.delete': 'ลบ',
+  'admin.addedOn': 'เพิ่มเมื่อ',
 
   // admin/page.tsx
   'admin.title': 'แอดมิน',
@@ -167,6 +168,7 @@ export const en: Record<string, string> = {
   'admin.unknownBreed': 'Unknown breed',
   'admin.noOwner': 'No owner yet',
   'admin.delete': 'Delete',
+  'admin.addedOn': 'Added',
 
   // admin/page.tsx
   'admin.title': 'Admin',

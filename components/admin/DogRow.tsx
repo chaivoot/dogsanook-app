@@ -6,7 +6,8 @@ import SubmitButton from '@/components/SubmitButton';
 import ProfilePhotoUploader from '@/components/ProfilePhotoUploader';
 import DeleteDogAdminButton from '@/components/admin/DeleteDogAdminButton';
 import { addDogOwner, removeDogOwner, updateDogDetails } from '@/app/admin/actions';
-import { getT } from '@/lib/i18n-server';
+import { getT, getLocale } from '@/lib/i18n-server';
+import { fmtBangkokDateShort } from '@/lib/time';
 
 export default function DogRow({
   dog,
@@ -16,6 +17,7 @@ export default function DogRow({
   owners: Profile[];
 }) {
   const t = getT();
+  const locale = getLocale();
   const currentOwners = dogOwners(dog);
   const currentIds = new Set(currentOwners.map((o) => o.id));
   const addable = owners.filter((o) => !currentIds.has(o.id));
@@ -41,6 +43,9 @@ export default function DogRow({
                     .map((o) => o.display_name || o.id.slice(0, 6))
                     .join(', ')}`
                 : t('admin.noOwner')}
+            </p>
+            <p className="truncate text-xs text-brand-muted">
+              {t('admin.addedOn')} {fmtBangkokDateShort(dog.created_at, locale)}
             </p>
           </div>
         </div>
