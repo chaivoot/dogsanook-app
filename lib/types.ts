@@ -239,4 +239,36 @@ export type BookingWithRefs = Booking & {
   trainer: { id: string; display_name: string | null } | null;
 };
 
+// --- LINE OA auto-reply --------------------------------------------------
+
+export interface LineSettings {
+  id: number;
+  ai_enabled: boolean;
+  active_start_hour: number;
+  active_end_hour: number;
+  delay_minutes: number;
+  system_prompt: string | null;
+  updated_at: string;
+}
+
+export interface LineThread {
+  line_user_id: string;
+  display_name: string | null;
+  picture_url: string | null;
+  ai_enabled: boolean;
+  last_inbound_at: string | null;
+  last_ai_at: string | null;
+  last_text: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LineMessage {
+  id: string;
+  line_user_id: string;
+  role: 'user' | 'ai';
+  text: string | null;
+  created_at: string;
+}
+
 export const STORAGE_BUCKET = 'dog-photos';

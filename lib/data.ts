@@ -8,6 +8,9 @@ import type {
   DogWithOwners,
   Lesson,
   LessonProgressView,
+  LineMessage,
+  LineSettings,
+  LineThread,
   Profile,
   SessionPhoto,
   TrainerSettings,
@@ -485,4 +488,40 @@ export async function getBookingById(id: string): Promise<Booking | null> {
     .eq('id', id)
     .maybeSingle();
   return (data as Booking) ?? null;
+}
+
+// --- LINE OA auto-reply ------------------------------------------------------
+
+export async function getLineSettings(): Promise<LineSettings | null> {
+  const supabase = createServiceClient();
+  const { data } = await supabase
+    .from('line_settings')
+    .select('*')
+    .eq('id', 1)
+    .maybeSingle();
+  return (data as LineSettings) ?? null;
+}
+
+export async function getLineThreads(limit = 50): Promise<LineThread[]> {
+  const supabase = createServiceClient();
+  const { data } = await supabase
+    .from('line_threads')
+    .select('*')
+    .order('last_inbound_at', { ascending: false, nullsFirst: false })
+    .limit(limit);
+  return (data as LineThread[]) ?? [];
+}
+
+export async function getLineMessages(
+  lineUserId: string,
+  limit = 50,
+): Promise<LineMessage[]> {
+  const supabase = createServiceClient();
+  const { data } = await supabase
+    .from('line_messages')
+    .select('*')
+    .eq('line_user_id', lineUserId)
+    .order('created_at', { ascending: true })
+    .limit(limit);
+  return (data as LineMessage[]) ?? [];
 }

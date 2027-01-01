@@ -6,6 +6,7 @@ import * as admin from './i18n/admin';
 import * as games from './i18n/games';
 import * as misc from './i18n/misc';
 import * as schedule from './i18n/schedule';
+import * as linechat from './i18n/linechat';
 
 export type Locale = 'th' | 'en';
 export const LOCALES: Locale[] = ['th', 'en'];
@@ -147,6 +148,7 @@ const th: Dict = {
   ...games.th,
   ...misc.th,
   ...schedule.th,
+  ...linechat.th,
 };
 const en: Dict = {
   ...enBase,
@@ -155,6 +157,7 @@ const en: Dict = {
   ...games.en,
   ...misc.en,
   ...schedule.en,
+  ...linechat.en,
 };
 
 const TABLES: Record<Locale, Dict> = { th, en };

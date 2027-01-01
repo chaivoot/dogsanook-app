@@ -11,13 +11,19 @@ import {
   getReferrals,
   getTrainers,
   getTrainerBookings,
+  getLineSettings,
+  getLineThreads,
+  getLineMessages,
 } from '@/lib/data';
 import { dogOwners } from '@/lib/types';
-import type { BookingWithRefs } from '@/lib/types';
+import type { BookingWithRefs, LineSettings, LineThread, LineMessage } from '@/lib/types';
 import { listEvents, googleConfigured, type BusyEvent } from '@/lib/google';
+import { lineMessagingConfigured } from '@/lib/line-messaging';
+import { anthropicConfigured } from '@/lib/claude';
 import { buildMonthGrid, bangkokMonth, bangkokToday } from '@/lib/time';
 import { getT } from '@/lib/i18n-server';
 import ScheduleManager from '@/components/admin/ScheduleManager';
+import LineChatManager from '@/components/admin/LineChatManager';
 import AppHeader from '@/components/AppHeader';
 import SubmitButton from '@/components/SubmitButton';
 import ResetForm from '@/components/ResetForm';
@@ -44,6 +50,7 @@ type Tab =
   | 'users'
   | 'dogs'
   | 'schedule'
+  | 'line'
   | 'guides'
   | 'vouchers'
   | 'referrals'
@@ -62,6 +69,7 @@ export default async function AdminPage({
     bookerr?: string;
     month?: string;
     day?: string;
+    lt?: string;
   };
 }) {
   const profile = await requireProfile();
@@ -125,6 +133,23 @@ export default async function AdminPage({
     .sort((a, b) => Number(b.active_training) - Number(a.active_training))
     .map((d) => ({ id: d.id, name: d.name }));
 
+  // LINE chat tab data (fetched only when that tab is open).
+  let lineChat: {
+    settings: LineSettings | null;
+    threads: LineThread[];
+    selected: LineThread | null;
+    messages: LineMessage[];
+  } | null = null;
+  if (tab === 'line') {
+    const [settings, threads] = await Promise.all([
+      getLineSettings(),
+      getLineThreads(50),
+    ]);
+    const selected = threads.find((x) => x.line_user_id === searchParams.lt) ?? null;
+    const messages = selected ? await getLineMessages(selected.line_user_id) : [];
+    lineChat = { settings, threads, selected, messages };
+  }
+
   return (
     <div className="min-h-dvh">
       <AppHeader profile={profile} />
@@ -159,6 +184,7 @@ export default async function AdminPage({
           <TabLink tab="users" current={tab} label={t('admin.tabUsers')} />
           <TabLink tab="dogs" current={tab} label={t('admin.tabDogs')} />
           <TabLink tab="schedule" current={tab} label={t('sched.tab')} />
+          <TabLink tab="line" current={tab} label={t('chat.tab')} />
           <TabLink tab="guides" current={tab} label={t('admin.tabGuides')} />
           <TabLink tab="vouchers" current={tab} label="Voucher" />
           <TabLink tab="referrals" current={tab} label={t('admin.tabReferrals')} />
@@ -254,6 +280,17 @@ export default async function AdminPage({
             selectedDay={schedule.selectedDay}
             today={schedule.today}
             gc={searchParams.gc}
+          />
+        )}
+
+        {tab === 'line' && lineChat && (
+          <LineChatManager
+            settings={lineChat.settings}
+            threads={lineChat.threads}
+            selected={lineChat.selected}
+            messages={lineChat.messages}
+            configured={lineMessagingConfigured() && anthropicConfigured()}
+            base="/admin?tab=line"
           />
         )}
 
