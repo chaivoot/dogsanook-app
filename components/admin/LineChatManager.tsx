@@ -101,7 +101,7 @@ export default function LineChatManager({
           <input
             type="number"
             name="delay_minutes"
-            min={1}
+            min={0}
             max={120}
             defaultValue={s?.delay_minutes ?? 5}
             className="input"

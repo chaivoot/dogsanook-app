@@ -23,9 +23,9 @@ export async function saveLineSettings(formData: FormData) {
   const active_end_hour = clampHour(formData.get('active_end_hour'), 10, 24);
   const delayRaw = Number(formData.get('delay_minutes'));
   const delay_minutes =
-    Number.isFinite(delayRaw) && delayRaw >= 1 && delayRaw <= 120
+    Number.isFinite(delayRaw) && delayRaw >= 0 && delayRaw <= 120
       ? Math.round(delayRaw)
-      : 5;
+      : 5; // 0 = answer on the next cron tick (no wait)
   const system_prompt = String(formData.get('system_prompt') ?? '').trim() || null;
 
   const admin = createServiceClient();
