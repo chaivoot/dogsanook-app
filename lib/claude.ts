@@ -9,7 +9,7 @@ export function anthropicConfigured(): boolean {
   return !!process.env.ANTHROPIC_API_KEY?.trim();
 }
 
-const DEFAULT_SYSTEM = `คุณเป็นผู้ช่วยตอบแชทของ LINE Official Account ร้าน "หมาสนุก" (dogsanook) — โรงเรียนฝึกสุนัขสไตล์เล่นไปฝึกไป ไม่ดุ ไม่บังคับ และมีแบรนด์อาหารสุนัข dogevityfood
+const DEFAULT_SYSTEM = `คุณเป็นผู้ช่วยตอบแชทของ LINE Official Account ร้าน "หมาสนุก" (dogsanook) — โรงเรียนฝึกสุนัขสไตล์เล่นไปฝึกไป ไม่ดุ ไม่บังคับ
 
 บทบาท: ช่วยตอบคำถามลูกค้าเบื้องต้นอย่างสุภาพ เป็นกันเอง กระชับ ด้วยภาษาเดียวกับที่ลูกค้าใช้ (ส่วนใหญ่ภาษาไทย)
 
