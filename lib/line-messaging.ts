@@ -56,6 +56,39 @@ export async function pushLineText(to: string, text: string): Promise<boolean> {
   }
 }
 
+/** Push an image message (originalContentUrl/previewImageUrl must be public https). */
+export async function pushLineImage(
+  to: string,
+  imageUrl: string,
+  previewUrl?: string,
+): Promise<boolean> {
+  if (!lineMessagingConfigured()) return false;
+  try {
+    const res = await fetch(`${API}/message/push`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        to,
+        messages: [
+          {
+            type: 'image',
+            originalContentUrl: imageUrl,
+            previewImageUrl: previewUrl || imageUrl,
+          },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      console.error('[line push image] failed:', res.status, await res.text());
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error('[line push image] error:', e);
+    return false;
+  }
+}
+
 /** Reply using a short-lived reply token (used within the webhook). */
 export async function replyLineText(replyToken: string, text: string): Promise<boolean> {
   if (!lineMessagingConfigured()) return false;

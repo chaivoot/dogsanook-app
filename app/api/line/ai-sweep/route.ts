@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { pushLineText, lineMessagingConfigured } from '@/lib/line-messaging';
+import { pushLineText, pushLineImage, lineMessagingConfigured } from '@/lib/line-messaging';
 import { answerLine, anthropicConfigured, type ChatTurn } from '@/lib/claude';
 import type { LineSettings, LineThread, LineMessage } from '@/lib/types';
 
@@ -86,15 +86,27 @@ export async function GET(request: Request) {
       .reverse()
       .map((m) => ({ role: m.role, text: m.text }));
 
-    const reply = await answerLine(history, settings.system_prompt);
+    const raw = await answerLine(history, settings.system_prompt);
     const now = new Date().toISOString();
 
-    if (reply) {
-      const sent = await pushLineText(t.line_user_id, reply);
+    if (raw) {
+      // The model emits [[PRICE]] when the customer asks about course fees; we
+      // strip it and attach the official price image.
+      const wantsPrice = raw.includes('[[PRICE]]');
+      const text = raw.replace(/\[\[PRICE\]\]/g, '').trim();
+      let sent = false;
+      if (text) sent = (await pushLineText(t.line_user_id, text)) || sent;
+      if (wantsPrice) {
+        const appUrl = (
+          process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://app.dogsanook.com'
+        ).replace(/\/$/, '');
+        sent = (await pushLineImage(t.line_user_id, `${appUrl}/price-courses.jpg`)) || sent;
+      }
       if (sent) {
+        const storeText = text || (wantsPrice ? '[ส่งรูปตารางราคา]' : '');
         await admin
           .from('line_messages')
-          .insert({ line_user_id: t.line_user_id, role: 'ai', text: reply });
+          .insert({ line_user_id: t.line_user_id, role: 'ai', text: storeText });
         answered++;
       }
     }

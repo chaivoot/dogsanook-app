@@ -13,7 +13,8 @@ export const th: Record<string, string> = {
     'AI จะตอบเฉพาะในช่วงเวลานี้ (เช่น 00:00–10:00 ช่วงที่ไม่มีครูเฝ้า) นอกเวลานี้ครูตอบเองใน LINE OA ตามปกติ',
   'chat.delay': 'รอกี่นาทีก่อน AI ตอบ (นับจากลูกค้าพิมพ์)',
   'chat.persona': 'คำสั่ง/บุคลิก AI (ไม่บังคับ)',
-  'chat.persona.ph': 'เว้นว่าง = ใช้ค่าเริ่มต้น (ผู้ช่วยร้านหมาสนุก ตอบสุภาพ กระชับ)',
+  'chat.persona.ph':
+    'เว้นว่าง = ใช้ข้อมูลร้านที่ตั้งไว้แล้ว (บริการ/ราคา/สไตล์) · พิมพ์เพิ่มเพื่อเสริมหรือแก้เฉพาะจุด',
   'chat.saving': 'กำลังบันทึก…',
   'chat.save': 'บันทึกการตั้งค่า',
   'chat.conversations': 'บทสนทนา',
@@ -39,7 +40,8 @@ export const en: Record<string, string> = {
     'The AI only replies within this window (e.g. 00:00–10:00, when no staff are watching). Outside it, staff reply in the LINE OA app as usual.',
   'chat.delay': 'Wait this many minutes before the AI replies',
   'chat.persona': 'AI instructions / persona (optional)',
-  'chat.persona.ph': 'Blank = default (a polite, concise Dogsanook shop assistant)',
+  'chat.persona.ph':
+    'Blank = use the built-in shop info (services/prices/style) · add text here to extend or tweak it',
   'chat.saving': 'Saving…',
   'chat.save': 'Save settings',
   'chat.conversations': 'Conversations',
