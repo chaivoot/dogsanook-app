@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { pushLineText, pushLineImage, lineMessagingConfigured } from '@/lib/line-messaging';
-import { answerLine, anthropicConfigured, type ChatTurn } from '@/lib/claude';
+import { answerLine, anthropicConfigured, LINE_SIGNATURE, type ChatTurn } from '@/lib/claude';
 import type { LineSettings, LineThread, LineMessage } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -93,7 +93,9 @@ export async function GET(request: Request) {
       // The model emits [[PRICE]] when the customer asks about course fees; we
       // strip it and attach the official price image.
       const wantsPrice = raw.includes('[[PRICE]]');
-      const text = raw.replace(/\[\[PRICE\]\]/g, '').trim();
+      const stripped = raw.replace(/\[\[PRICE\]\]/g, '').trim();
+      // Append the signature in code so it can never be cut off by max_tokens.
+      const text = stripped ? `${stripped}\n\n${LINE_SIGNATURE}` : '';
       let sent = false;
       if (text) sent = (await pushLineText(t.line_user_id, text)) || sent;
       if (wantsPrice) {
